@@ -1,0 +1,71 @@
+{
+  "extends": "expo/tsconfig.base",
+
+  "compilerOptions": {
+    /* =========================
+       CONFIGURAÇÕES GERAIS
+    ========================= */
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+
+    /* =========================
+       TYPESCRIPT
+    ========================= */
+    "strict": true,
+    "allowJs": false,
+    "noEmit": true,
+    "isolatedModules": true,
+
+    /* =========================
+       JSX / REACT
+    ========================= */
+    "jsx": "react-jsx",
+
+    /* =========================
+       IMPORTAÇÕES
+    ========================= */
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+
+    /* =========================
+       ALIAS DE PASTAS
+    ========================= */
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+
+    /* =========================
+       TIPOS
+    ========================= */
+    "types": [
+      "react",
+      "react-native"
+    ],
+
+    /* =========================
+       PERFORMANCE
+    ========================= */
+    "skipLibCheck": true,
+
+    /* =========================
+       SILENCIAR AVISOS
+    ========================= */
+    "ignoreDeprecations": "6.0"
+  },
+
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts"
+  ],
+
+  "exclude": [
+    "node_modules"
+  ]
+}
