@@ -22,14 +22,50 @@ const Portfolio = () => {
     setActiveFilter(filter);
   };
 
-  const portfolioItems = [
-    { id: '1', imgSrc: require('../../../assets/images/p1.png'), category: 'web', title: 'Limpeza de Pele', description: 'Tratamento facial com limpeza profunda' },
-    { id: '2', imgSrc: require('../../../assets/images/p2.png'), category: 'web', title: 'Massagem Relaxante', description: 'Massagem terapêutica relaxante' },
-    { id: '3', imgSrc: require('../../../assets/images/p3.png'), category: 'design', title: 'Tratamento Capilar', description: 'Hidratação profunda para cabelos' },
-    { id: '4', imgSrc: require('../../../assets/images/p4.png'), category: 'design', title: 'Cuidados com os Pés', description: 'Tratamento para calos e unhas encravadas' },
-    { id: '5', imgSrc: require('../../../assets/images/p5.png'), category: 'photography', title: 'Terapia com Pedras Quentes', description: 'Terapia alternativa para relaxamento muscular' },
-    { id: '6', imgSrc: require('../../../assets/images/p6.png'), category: 'photography', title: 'Depilação a Laser', description: 'Depilação duradoura e eficaz' },
-  ];
+const portfolioItems = [
+  { 
+    id: '1', 
+    imgSrc: require('../../../assets/images/mark1.png'), 
+    category: 'web', 
+    title: 'Mark I', 
+    description: 'Corte preciso e geométrico para otimizar sua aerodinâmica facial.' 
+  },
+  { 
+    id: '2', 
+    imgSrc: require('../../../assets/images/ajustedechassis2.png'), 
+    category: 'web', 
+    title: 'Ajuste de Chassis', 
+    description: 'Escultura de barba com hidratação térmica e redução de atrito.' 
+  },
+  { 
+    id: '3', 
+    imgSrc: require('../../../assets/images/protocolovingador3.png'), 
+    category: 'design', 
+    title: 'Protocolo Vingador', 
+    description: 'Upgrade completo para uma presença de liderança em qualquer missão.' 
+  },
+  { 
+    id: '4', 
+    imgSrc: require('../../../assets/images/descontaminacaonano4.png'), 
+    category: 'design', 
+    title: 'Descontaminação Nano', 
+    description: 'Limpeza profunda dos poros com esfoliação iônica e ozônio.' 
+  },
+  { 
+    id: '5', 
+    imgSrc: require('../../../assets/images/prevestimentodetitanio5.png'), 
+    category: 'photography', 
+    title: 'Revestimento de Titânio', 
+    description: 'Camuflagem de fios e falhas com pigmentação de alta fixação.' 
+  },
+  { 
+    id: '6', 
+    imgSrc: require('../../../assets/images/iniciativaironman6.png'), 
+    category: 'photography', 
+    title: 'Iniciativa Iron Man', 
+    description: 'Preparação premium com massagem relaxante e calibração total do estilo.' 
+  },
+];
 
   const filteredItems = portfolioItems.filter(
     (item) => activeFilter === 'all' || item.category === activeFilter

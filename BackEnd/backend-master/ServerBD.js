@@ -97,26 +97,32 @@ app.get('/usuario/:id', async (req, res) => {
 // Rota para criar um novo usuário
 app.post('/usuario/inserir', upload.single('foto'), async (req, res) => {
   try {
-    // Verifica se o arquivo foi enviado
+    // 1. Verifique se o arquivo chegou
     if (!req.file) {
-      return res.status(400).json({ error: 'Nenhuma imagem foi enviada.' });
+      return res.status(400).json({ error: 'A foto é obrigatória.' });
     }
 
-    // Cria o novo usuário com os dados recebidos e o caminho da imagem
+    const { nome, senha, email, tipoUsuario } = req.body;
+
+    // 2. Criação com conversão de tipos
     const novoUsuario = await Usuario.create({
-      nome: req.body.nome,
-      senha: req.body.senha,
-      email: req.body.email,
-      tipoUsuario: req.body.tipoUsuario,
-      foto: req.file.path // Armazena o caminho da imagem
+      nome,
+      senha,
+      email,
+      tipoUsuario: parseInt(tipoUsuario, 10), // Garante que vire Integer
+      foto: req.file.path // O Multer salva o caminho aqui
     });
 
     res.status(201).json(novoUsuario);
   } catch (error) {
-    console.error('Erro ao inserir usuário:', error);
-    res.status(500).json({ error: 'Erro ao inserir usuário.' });
+    // Se der erro 500, este log vai mostrar o motivo real no terminal do VS Code
+    console.error("ERRO NO BANCO DE DADOS:", error);
+    res.status(500).json({
+      error: 'Erro interno ao salvar usuário.',
+      details: error.message
+    });
   }
-});
+}); 
 // Rota para atualizar usuário
 app.put('/usuarios/atualizar/:id', async (req, res) => {
   console.log('Requisição recebida para atualizar dados do usuário:', req.body); // Log para verificar os dados recebidos

@@ -3,7 +3,7 @@ import { View, Image, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { TextInput, Button, Text, Snackbar } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 import { styles } from './styles/RegistroUserStyles';
-import { useRegistroUser } from '././hooks/useRegistroUser';
+import { useRegistroUser } from './hooks/useRegistroUser';
 import * as ImagePicker from 'expo-image-picker';
 
 export default function RegistroUser() {
@@ -76,10 +76,10 @@ export default function RegistroUser() {
 
   return (
     <LinearGradient
-      // Paleta: Inovação e Boas-vindas (Tech Blue & Deep Dark)
-      colors={['#0D0D0D', '#002B4D', '#005299']}
+      // Paleta: Fundo escuro premium e tecnológico (Padrão Stark)
+      colors={['#1A1A1A', '#151719', '#121212']}
       style={styles.container}
-      start={{ x: 0.2, y: 0 }}
+      start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
     >
       <ScrollView
@@ -89,26 +89,26 @@ export default function RegistroUser() {
       >
         <View style={styles.content}>
           <View style={styles.header}>
-            <View style={styles.imageWrapper}>
+            <View style={[styles.imageWrapper, { borderColor: '#C5A059', borderWidth: 1.5, borderRadius: 45, overflow: 'hidden' }]}>
               <Image source={require('../../../assets/images/logo.png')} style={styles.image} />
             </View>
-            <Text style={[styles.brand, { color: '#FFFFFF' }]}>Stark Desing</Text>
+            <Text style={[styles.brand, { color: '#E0E0E0', letterSpacing: 1.5, fontWeight: 'bold' }]}>Stark Design</Text>
           </View>
 
-          <Text style={[styles.title, { color: '#00C2FF' }]}>Criar Conta</Text>
+          <Text style={[styles.title, { color: '#007BFF', letterSpacing: 2, fontWeight: 'bold', textTransform: 'uppercase' }]}>Criar Conta</Text>
 
           <TextInput
             label="Nome"
             value={name}
             onChangeText={setName}
             autoCapitalize="words"
-            style={[styles.input, { backgroundColor: 'rgba(255, 255, 255, 0.05)' }]}
-            mode="outlined"
-            textColor="#FFFFFF"
-            left={<TextInput.Icon icon="account" color="#00C2FF" />}
-            outlineColor="#1A1A1A"
-            activeOutlineColor="#00C2FF"
-            theme={{ roundness: 10 }}
+            style={[styles.input, { backgroundColor: '#24272B', marginBottom: 10 }]} // --stark-panel
+            mode="flat"
+            textColor="#E0E0E0" // --stark-text
+            placeholderTextColor="#525866"
+            left={<TextInput.Icon icon="account" color="#007BFF" />} // --stark-accent-blue
+            underlineColor="rgba(255, 255, 255, 0.05)"
+            activeUnderlineColor="#007BFF"
           />
 
           <TextInput
@@ -117,13 +117,13 @@ export default function RegistroUser() {
             onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
-            style={[styles.input, { backgroundColor: 'rgba(255, 255, 255, 0.05)' }]}
-            mode="outlined"
-            textColor="#FFFFFF"
-            left={<TextInput.Icon icon="email" color="#00C2FF" />}
-            outlineColor="#1A1A1A"
-            activeOutlineColor="#00C2FF"
-            theme={{ roundness: 10 }}
+            style={[styles.input, { backgroundColor: '#24272B', marginBottom: 10 }]} // --stark-panel
+            mode="flat"
+            textColor="#E0E0E0"
+            placeholderTextColor="#525866"
+            left={<TextInput.Icon icon="email" color="#007BFF" />}
+            underlineColor="rgba(255, 255, 255, 0.05)"
+            activeUnderlineColor="#007BFF"
           />
 
           <TextInput
@@ -131,35 +131,44 @@ export default function RegistroUser() {
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            style={[styles.input, { backgroundColor: 'rgba(255, 255, 255, 0.05)' }]}
-            mode="outlined"
-            textColor="#FFFFFF"
-          left={<TextInput.Icon icon="lock" color="#00C2FF" />}
-            outlineColor="#1A1A1A"
-            activeOutlineColor="#007BFF"
-            theme={{ roundness: 10 }}
+            style={[styles.input, { backgroundColor: '#24272B', marginBottom: 15 }]} // --stark-panel
+            mode="flat"
+            textColor="#E0E0E0"
+            placeholderTextColor="#525866"
+            left={<TextInput.Icon icon="lock" color="#007BFF" />}
+            underlineColor="rgba(255, 255, 255, 0.05)"
+            activeUnderlineColor="#007BFF"
           />
 
-          <Text style={{ textAlign: 'center', marginBottom: 8, color: '#00C2FF', fontWeight: '500' }}>
+          <Text style={{ textAlign: 'center', marginBottom: 12, color: '#8E8E93', fontSize: 13, fontWeight: '500' }}>
             Clique na imagem para mudar a foto de perfil
           </Text>
 
-          <View style={styles.photoContainer}>
+          <View style={[styles.photoContainer, { alignItems: 'center', marginBottom: 20 }]}>
             <TouchableOpacity onPress={pickImage}>
               <Image
                 source={photo ? { uri: photo } : require('../../../assets/images/user-placeholder.png')}
-                style={[styles.photo, { borderColor: '#007BFF', borderWidth: 2 }]}
+                style={[
+                  styles.photo, 
+                  { 
+                    borderColor: '#007BFF', 
+                    borderWidth: 2, 
+                    borderRadius: 50, 
+                    width: 100, 
+                    height: 100,
+                    tintColor: photo ? undefined : '#525866'
+                  }
+                ]}
               />
             </TouchableOpacity>
 
             {photo && (
               <Button
-                mode="outlined"
+                mode="text"
                 onPress={() => setPhoto(null)}
-                style={{ marginTop: 10 }}
+                style={{ marginTop: 8 }}
                 textColor="#FF3B30"
                 icon="close"
-                color="#FF3B30"
               >
                 Remover Foto
               </Button>
@@ -169,28 +178,42 @@ export default function RegistroUser() {
           <Button
             mode="contained"
             onPress={() => handleRegister(photo)}
-            // Azul Metálico para ação de confirmação de cadastro
-            style={[styles.button, { backgroundColor: '#007BFF', marginTop: 15 }]}
-            contentStyle={{ paddingVertical: 8 }}
-            labelStyle={{ fontWeight: 'bold', letterSpacing: 1 }}
+            // Botão sólido com Reator Glow e cantos suavizados hitech
+            style={[
+              styles.button, 
+              { 
+                backgroundColor: '#007BFF', 
+                borderRadius: 8,
+                shadowColor: '#007BFF',
+                shadowOpacity: 0.4,
+                shadowRadius: 10,
+                elevation: 6,
+                marginTop: 5 
+              }
+            ]}
+            contentStyle={{ paddingVertical: 10 }}
+            labelStyle={{ fontWeight: 'bold', letterSpacing: 1.5, color: '#FFFFFF' }}
             loading={loading}
             disabled={loading}
           >
-            Cadastrar
+            CADASTRAR
           </Button>
 
           <Snackbar
             visible={visibleSnackbar}
             onDismiss={() => setVisibleSnackbar(false)}
             duration={Snackbar.DURATION_SHORT}
-            style={{ backgroundColor: '#00C2FF' }}
+            style={{ backgroundColor: '#24272B', borderWidth: 1, borderColor: '#007BFF' }}
+            theme={{ colors: { onSurface: '#E0E0E0' } }}
           >
             Conta criada com sucesso!
           </Snackbar>
 
-          <Text style={[styles.link, { color: '#FFFFFF', opacity: 0.8 }]} onPress={irParaLogin}>
-            Já tem uma conta? <Text style={{ color: '#00C2FF', fontWeight: 'bold' }}>Faça login</Text>
-          </Text>
+          <TouchableOpacity onPress={irParaLogin} style={{ marginTop: 25 }}>
+            <Text style={[styles.link, { color: '#8E8E93', textAlign: 'center', letterSpacing: 0.5 }]}>
+              Já tem uma conta? <Text style={{ color: '#007BFF', fontWeight: 'bold' }}>Faça login</Text>
+            </Text>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </LinearGradient>

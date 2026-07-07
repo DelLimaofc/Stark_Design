@@ -1,72 +1,57 @@
 import React, { useState } from 'react';
-import { View, Text, FlatList, StyleSheet, Image, SafeAreaView } from 'react-native';
-import { Button as PaperButton, Menu, Provider, TextInput } from 'react-native-paper';
+import { StyleSheet, View, Text, Image, FlatList, SafeAreaView } from 'react-native';
+import { Provider, Button as PaperButton, Menu, TextInput } from 'react-native-paper';
 import { LinearGradient } from 'expo-linear-gradient';
 
+// Options for report column selection
+const options = [
+  'Booking Date',
+  'Service Appointment Time',
+  'Service Type',
+  'Service Price',
+  'Client Name',
+  'Client Email',
+  'Client Phone',
+];
+
 const Relatorio = () => {
-  const [campo1, setCampo1] = useState('');
-  const [campo2, setCampo2] = useState('');
-  const [campo3, setCampo3] = useState('');
-  const [valor1, setValor1] = useState('');
-  const [valor2, setValor2] = useState('');
-  const [valor3, setValor3] = useState('');
-  const [agendamentos, setAgendamentos] = useState([]);
+  // Menu control states
   const [visible1, setVisible1] = useState(false);
   const [visible2, setVisible2] = useState(false);
-  const [visible3, setVisible3] = useState(false);
 
-  const options = [
-    'Data do Agendamento',
-    'Horário do Atendimento',
-    'Tipo do Serviço',
-    'Valor do Serviço',
-    'Nome do Cliente',
-    'Email do Cliente',
-    'Telefone do Cliente',
-  ];
+  // States for selected filter values
+  const [campo1, setCampo1] = useState('');
+  const [valor1, setValor1] = useState('');
+  
+  const [campo2, setCampo2] = useState('');
+  const [valor2, setValor2] = useState('');
 
-  const handleFiltrar = async () => {
-    console.log(campo1, campo2, campo3, valor1, valor2, valor3);
+  // State to store logs fetched from backend
+  const [agendamentos, setAgendamentos] = useState([]);
 
-    try {
-      const response = await fetch('/Relatorio/GetAgendamentos', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          campo1,
-          campo2,
-          campo3,
-          valor1,
-          valor2,
-          valor3,
-        }),
-      });
-      const data = await response.json();
-      setAgendamentos(data);
-    } catch (error) {
-      console.error('Erro ao buscar agendamentos:', error);
-    }
+  // Function to execute filtered data scan
+  const handleFiltrar = () => {
+    console.log('Scanning fields...', { campo1, valor1, campo2, valor2 });
+    // axios logic to fetch report data should go here
   };
 
   return (
     <Provider>
-      <LinearGradient colors={['#24272B', '#1A1A1A', '#0D0D0D']} style={styles.container}>
+      <LinearGradient colors={['#1A1A1A', '#151719', '#121212']} style={styles.container}>
         <SafeAreaView style={{ flex: 1 }}>
           
-          {/* Imagem e nome ao lado - Estilo Stark Industries */}
+          {/* Header with image and name - Stark Industries style */}
           <View style={styles.header}>
             <Image 
-              source={require('../../../assets/images/Elysium.png')} 
+              source={require('../../../assets/images/logo.png')} 
               style={styles.image} 
             />
-            <Text style={styles.name}>Elysium Beauty</Text>
+            <Text style={styles.name}>Stark Design</Text>
           </View>
           
           <Text style={styles.title}>DATA ANALYSIS REPORT</Text>
 
-          {/* Filtro para Coluna 1 */}
+          {/* Filter Group 1 */}
           <View style={styles.filterGroup}>
             <Text style={styles.filterLabel}>Data Field 01:</Text>
             <Menu
@@ -77,7 +62,7 @@ const Relatorio = () => {
                   mode="outlined" 
                   onPress={() => setVisible1(true)} 
                   style={styles.menuButton}
-                  textColor="#C5A059"
+                  textColor="#C5A059" // --stark-gold
                 >
                   {campo1 || 'Select Column'}
                 </PaperButton>
@@ -97,16 +82,17 @@ const Relatorio = () => {
             <TextInput
               style={styles.input}
               placeholder="Filter value..."
-              placeholderTextColor="#666"
+              placeholderTextColor="#525866"
               value={valor1}
               onChangeText={setValor1}
-              textColor="#E0E0E0"
+              textColor="#E0E0E0" // --stark-text
               mode="flat"
-              activeUnderlineColor="#007BFF"
+              activeUnderlineColor="#007BFF" // --stark-accent-blue
+              theme={{ colors: { background: '#24272B' } }}
             />
           </View>
 
-          {/* Filtro para Coluna 2 */}
+          {/* Filter Group 2 */}
           <View style={styles.filterGroup}>
             <Text style={styles.filterLabel}>Data Field 02:</Text>
             <Menu
@@ -117,7 +103,7 @@ const Relatorio = () => {
                   mode="outlined" 
                   onPress={() => setVisible2(true)} 
                   style={styles.menuButton}
-                  textColor="#C5A059"
+                  textColor="#C5A059" // --stark-gold
                 >
                   {campo2 || 'Select Column'}
                 </PaperButton>
@@ -137,33 +123,34 @@ const Relatorio = () => {
             <TextInput
               style={styles.input}
               placeholder="Filter value..."
-              placeholderTextColor="#666"
+              placeholderTextColor="#525866"
               value={valor2}
               onChangeText={setValor2}
-              textColor="#E0E0E0"
+              textColor="#E0E0E0" // --stark-text
               mode="flat"
-              activeUnderlineColor="#007BFF"
+              activeUnderlineColor="#007BFF" // --stark-accent-blue
+              theme={{ colors: { background: '#24272B' } }}
             />
           </View>
 
-          {/* Botão de pesquisa - Estilo Reator Arc */}
+          {/* Search button - Arc Reactor style */}
           <PaperButton 
             mode="contained" 
             onPress={handleFiltrar} 
             style={styles.searchButton}
-            buttonColor="#007BFF"
-            textColor="white"
+            buttonColor="#007BFF" // --stark-accent-blue
+            textColor="#FFFFFF"
           >
             EXECUTE SCAN
           </PaperButton>
 
-          {/* Exibição dos agendamentos */}
+          {/* FlatList display section */}
           <FlatList
             data={agendamentos}
             keyExtractor={(item, index) => index.toString()}
             renderItem={({ item }) => (
               <View style={styles.agendamentoItem}>
-                {/* Dados renderizados aqui */}
+                {/* Data rendered here */}
               </View>
             )}
             ListEmptyComponent={<Text style={styles.emptyText}>No data logs found in the system.</Text>}
@@ -185,7 +172,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     justifyContent: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 123, 255, 0.2)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.05)', // --stark-glass
     paddingBottom: 10,
   },
   image: {
@@ -195,69 +182,77 @@ const styles = StyleSheet.create({
     marginRight: 15,
     borderRadius: 30,
     borderWidth: 1,
-    borderColor: '#007BFF',
+    borderColor: '#C5A059', // --stark-gold
   },
   name: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#E0E0E0',
+    color: '#E0E0E0', // --stark-text
     letterSpacing: 1,
   },
   title: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#007BFF',
+    color: '#007BFF', // --stark-accent-blue
     marginBottom: 20,
     textAlign: 'center',
     letterSpacing: 3,
   },
   filterGroup: {
     marginBottom: 15,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
+    backgroundColor: '#24272B', // --stark-panel
     padding: 10,
-    borderRadius: 4,
-    borderLeftWidth: 2,
-    borderLeftColor: '#C5A059',
+    borderRadius: 8,
+    borderLeftWidth: 3,
+    borderLeftColor: '#C5A059', // --stark-gold
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)', // --stark-glass
   },
   filterLabel: {
     fontSize: 12,
-    color: '#E0E0E0',
+    color: '#E0E0E0', // --stark-text
     marginBottom: 5,
     textTransform: 'uppercase',
+    opacity: 0.7,
   },
   input: {
     height: 45,
-    backgroundColor: 'transparent',
+    backgroundColor: '#1A1A1A', // --stark-bg interno para contraste com o panel
     fontSize: 14,
+    borderRadius: 4,
   },
   menuButton: {
-    borderColor: 'rgba(197, 160, 89, 0.5)',
-    borderRadius: 4,
+    borderColor: 'rgba(197, 160, 89, 0.4)', // --stark-gold suavizado
+    borderRadius: 6,
     marginBottom: 5,
+    backgroundColor: '#1A1A1A',
   },
   searchButton: {
     marginVertical: 15,
-    borderRadius: 4,
+    borderRadius: 8,
     height: 50,
     justifyContent: 'center',
     elevation: 8,
-    shadowColor: '#007BFF',
+    shadowColor: '#007BFF', // --stark-accent-blue glow
     shadowOpacity: 0.4,
     shadowRadius: 10,
   },
   agendamentoItem: {
     padding: 15,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 4,
+    backgroundColor: '#24272B', // --stark-panel
+    borderRadius: 8,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 123, 255, 0.1)',
+    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)',
     marginBottom: 10,
   },
   emptyText: {
-    color: '#666',
+    color: '#E0E0E0', // --stark-text
     textAlign: 'center',
     marginTop: 20,
     fontStyle: 'italic',
+    opacity: 0.5,
   },
 });
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View, Text, Image, } from 'react-native';
+import { Animated, StyleSheet, View, Text, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 const texts = [
@@ -39,7 +39,7 @@ export default function HomeScreen() {
 
   return (
     <LinearGradient
-      colors={['#0D0D0D', '#1A1A1A', '#002D5E']} // Antracite para azul profundo (Base Tech)
+      colors={['#0D0D0D', '#1A1A1A', '#001A33']} // Antracite para azul profundo (Base Tech)
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.container}
@@ -52,19 +52,14 @@ export default function HomeScreen() {
       </View>
       
       <View style={styles.textContainer}>
-        <Text style={styles.title}>Bem-vindo à Stark Desing!</Text>
-        <Text style={styles.subtitle}>Nós Somos Especialistas em</Text>
+        <Text style={styles.title}>Bem-vindo à Stark Design!</Text>
+        <Text style={styles.subtitle}>Especialistas em</Text>
         
-        <LinearGradient
-          colors={['#007BFF', '#00C2FF']} // Gradiente Azul Reator Arc
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.gradientText}
-        >
+        <View style={styles.carouselContainer}>
           <Animated.Text style={[styles.typingText, { opacity: fadeAnim }]}>
             {texts[index]}
           </Animated.Text>
-        </LinearGradient>
+        </View>
       </View>
     </LinearGradient>
   );
@@ -76,55 +71,66 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 20,
+    backgroundColor: '#0D0D0D',
   },
   imageWrapper: {
     borderRadius: 100,
     padding: 3,
-    backgroundColor: '#007BFF', // Glow do Reator ao redor da logo
-    marginBottom: 30,
-    elevation: 20,
-    shadowColor: '#007BFF',
+    backgroundColor: '#C5A059', // Glow Dourado de Luxo ao redor da logo
+    marginBottom: 35,
+    elevation: 25,
+    shadowColor: '#007BFF', // Sombra projetada em Azul Reator Arc
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 15,
+    shadowOpacity: 0.6,
+    shadowRadius: 20,
   },
   image: {
-    width: 180,
-    height: 180,
-    borderRadius: 90,
+    width: 170,
+    height: 170,
+    borderRadius: 85,
     resizeMode: 'cover',
-    borderWidth: 2,
-    borderColor: '#1A1A1A',
+    borderWidth: 3,
+    borderColor: '#121212',
   },
   textContainer: {
     alignItems: 'center',
+    width: '100%',
   },
   title: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: 'bold',
     color: '#FFFFFF', // Branco Puro (Contraste Máximo)
-    marginBottom: 5,
-    letterSpacing: 1,
+    marginBottom: 6,
+    letterSpacing: 0.5,
+    textAlign: 'center',
   },
   subtitle: {
-    fontSize: 18,
-    fontWeight: '400',
-    marginBottom: 20,
-    color: '#8E8E93', // Prata Metálico/Cinza Espacial
+    fontSize: 14,
+    fontWeight: '500',
+    marginBottom: 25,
+    color: '#8E8E93', // Prata Metálico / Cinza Espacial
     textTransform: 'uppercase',
-    letterSpacing: 2,
+    letterSpacing: 3,
+    textAlign: 'center',
   },
-  gradientText: {
+  carouselContainer: {
+    width: '80%',
+    backgroundColor: 'rgba(0, 123, 255, 0.06)', // Fundo sutil tecnológico translúcido
     borderRadius: 8,
     paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.2)',
+    paddingVertical: 14,
+    borderWidth: 1.5,
+    borderColor: 'rgba(0, 123, 255, 0.4)', // Borda energizada em Azul Reator
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 55,
   },
   typingText: {
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 'bold',
-    color: 'white',
+    color: '#007BFF', // Texto iluminado com a cor do reator
     textAlign: 'center',
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
   },
 });

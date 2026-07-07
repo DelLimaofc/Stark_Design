@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#D2B48C',
+    backgroundColor: '#0D0D0D', // Fundo escuro absoluto Stark Tech
   },
   image: {
     width: 100,
@@ -16,47 +16,62 @@ export const styles = StyleSheet.create({
     marginBottom: 10,
     borderRadius: 50,
     alignSelf: 'center',
+    borderWidth: 2,
+    borderColor: '#C5A059', // Dourado de Luxo Stark
   },
   tableHeader: {
-    backgroundColor: '#A67B5B',
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
+    backgroundColor: '#1A1A1A', // Antracite Premium para o Header
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    borderBottomWidth: 1.5,
+    borderBottomColor: '#007BFF', // Linha guia em Azul Reator
   },
   dataTable: {
     width: '100%',
-    minWidth: undefined, // Removido para não estourar o modal
+    minWidth: undefined,
     flexShrink: 1,
   },
   verticalScroll: {
-    maxHeight: 250, // Reduzido para caber melhor no modal
+    maxHeight: 250,
   },
   scrollContainer: {
     flexDirection: 'row',
     maxWidth: '100%',
   },
- modal: {
-  backgroundColor: 'white',
-  padding: 20,
-  borderRadius: 10,
-  width: '80%',
-  maxHeight: '100%',
-  alignSelf: 'center',
-},
+  modal: {
+    backgroundColor: '#151719', // Painel Escuro Premium
+    padding: 20,
+    borderRadius: 8,
+    width: '85%',
+    maxHeight: '90%',
+    alignSelf: 'center',
+    borderWidth: 1.5,
+    borderColor: '#007BFF', // Brilho de contenção Arc
+    elevation: 15,
+    shadowColor: '#007BFF',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+  },
   modalHeader: {
-    backgroundColor: '#D2B48C',
+    backgroundColor: '#1A1A1A',
     alignItems: 'center',
-    paddingVertical: 8,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-    marginBottom: 4,
+    paddingVertical: 10,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(0, 123, 255, 0.3)',
+    marginBottom: 12,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
-    color: 'white',
+    color: '#FFFFFF',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
   },
   modalContent: {
-    marginBottom: 4,
+    marginBottom: 8,
     flexShrink: 1,
   },
   gridContainer: {
@@ -64,29 +79,31 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
   },
   gridItem: {
-    marginBottom: 4,
+    marginBottom: 6,
   },
   modalText: {
     fontSize: 14,
-    color: '#555',
+    color: '#E0E0E0', // Texto claro de alta legibilidade
     marginBottom: 4,
   },
   bold: {
     fontWeight: 'bold',
+    color: '#007BFF', // Destaques em Azul Reator
   },
   modalFooter: {
-    backgroundColor: '#D2B48C',
+    backgroundColor: '#1A1A1A',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 6,
-    borderBottomLeftRadius: 10,
-    borderBottomRightRadius: 10,
-    marginTop: 6,
+    paddingVertical: 10,
+    borderBottomLeftRadius: 6,
+    borderBottomRightRadius: 6,
+    marginTop: 12,
   },
   deleteButton: {
-    backgroundColor: '#e74c3c',
+    backgroundColor: '#FF3B30', // Vermelho Destrutivo Stark (Alerta Máximo)
     width: '100%',
+    borderRadius: 6,
   },
   buttonContainer: {
     width: '100%',
@@ -95,101 +112,116 @@ export const styles = StyleSheet.create({
   columnHeader: {
     width: 180,
     borderRightWidth: 1,
-    borderRightColor: '#ccc',
+    borderRightColor: '#24272B', // Divisor metálico discreto
     justifyContent: 'center',
     alignItems: 'center',
   },
   columnCell: {
     width: 180,
     borderRightWidth: 1,
-    borderRightColor: '#ccc',
+    borderRightColor: '#24272B',
     justifyContent: 'center',
     alignItems: 'center',
   },
   columnHeaderText: {
-    color: 'white',
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 13,
+    letterSpacing: 0.5,
   },
   pickerContainer: {
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 4,
+    borderColor: '#24272B',
+    borderRadius: 6,
     padding: 8,
+    backgroundColor: '#121212',
   },
   agendamentoButton: {
-    backgroundColor: '#A67B5B',
+    backgroundColor: '#007BFF', // Ações secundárias em Azul Reator
+    borderRadius: 6,
   },
   searchInput: {
-    marginVertical: 6,
+    marginVertical: 10,
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 50,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    backgroundColor: '#fff',
-    elevation: 2,
-    fontSize: 12,
+    borderColor: '#24272B',
+    borderRadius: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    backgroundColor: '#121212', // Input integrado ao HUD escuro
+    color: '#FFFFFF',
+    fontSize: 13,
   },
   searchInputFocused: {
-    borderColor: '#A67B5B',
-    backgroundColor: '#f9f9f9',
+    borderColor: '#007BFF', // Brilho ativo ao focar
+    backgroundColor: '#16191D',
   },
   counterText: {
     marginTop: 6,
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: 'bold',
     textAlign: 'left',
-    color: 'white',
+    color: '#8E8E93', // Cinza Espacial
+    letterSpacing: 1,
   },
   titleContainer: {
-    backgroundColor: '#C19A6B',
+    backgroundColor: '#121212',
     borderWidth: 1,
-    borderColor: '#A67B5B',
-    borderRadius: 2,
-    padding: 5,
-    marginBottom: 6,
+    borderColor: '#007BFF',
+    borderRadius: 4,
+    padding: 10,
+    marginBottom: 12,
   },
   tableTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: 'bold',
-    color: 'white',
+    color: '#C5A059', // Título principal em Ouro de Luxo
     textAlign: 'center',
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
   },
   zebraRowEven: {
-    backgroundColor: '#f9f1e7',
+    backgroundColor: '#121212', // Zebrado Escuro Genuíno
   },
   zebraRowOdd: {
-    backgroundColor: '#fffaf3',
+    backgroundColor: '#1A1A1A', // Variação sutil de bloco metalizado
   },
   imageContainer: {
     alignItems: 'center',
     marginTop: 4,
-    marginBottom: 4,
+    marginBottom: 8,
   },
   profileImage: {
     width: 80,
     height: 80,
-    borderRadius: 50,
+    borderRadius: 40,
     resizeMode: 'cover',
+    borderWidth: 1.5,
+    borderColor: '#C5A059',
   },
   placeholder: {
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#ccc',
+    backgroundColor: '#24272B',
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   placeholderImage: {
-    width: 40,
-    height: 40,
+    width: 35,
+    height: 35,
     resizeMode: 'contain',
+    tintColor: '#8E8E93',
   },
   card: {
-  marginBottom: 12,
-  backgroundColor: '#ffffff',
-  borderRadius: 8,
-  elevation: 3,
-  paddingHorizontal: 5
-}
-
+    marginBottom: 12,
+    backgroundColor: '#151719', // Card estilo console blindado
+    borderRadius: 6,
+    elevation: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderWidth: 1,
+    borderColor: '#24272B',
+  }
 });

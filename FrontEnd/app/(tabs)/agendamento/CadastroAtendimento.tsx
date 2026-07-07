@@ -214,7 +214,7 @@ const CadastroAtendimento = () => {
       <LinearGradient colors={['#24272B', '#1A1A1A', '#0D0D0D']} style={styles.gradientBackground}>
         <SafeAreaView style={styles.safeArea}>
 
-          <Image source={require('../../../assets/images/Elysium.png')} style={styles.image} />
+          <Image source={require('../../../assets/images/logo.png')} style={styles.image} />
 
           <View style={styles.container}>
             <View style={styles.modalHeader}>

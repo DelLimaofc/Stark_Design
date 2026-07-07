@@ -4,9 +4,12 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { Ionicons, MaterialIcons, FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Pressable } from 'react-native';
+import { Pressable, View, Text, Image, StyleSheet } from 'react-native';
 import { useColorScheme } from '@/hooks/useColorScheme';
-import { Colors } from '@/constants/Colors';
+import { LinearGradient } from 'expo-linear-gradient';
+import { RouteProp } from '@react-navigation/native';
+
+// Telas do Ecossistema
 import LoginScreen from '../(tabs)/usuario/Login';
 import RegistroUser from '../(tabs)/usuario/RegistroUser';
 import GerenciamentoServico from '../(tabs)/servico/GerenciamentoServico';
@@ -17,8 +20,6 @@ import PortfolioScreen from './Index/PortfolioScreen';
 import TestimonialScreen from './Index/TestimonialScreen';
 import BlogScreen from './Index/BlogScreen';
 import ContactScreen from './Index/ContactScreen';
-import { RouteProp } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
 import CadastroAtendimento from './agendamento/CadastroAtendimento';
 import GerenciamentoUser from '../(tabs)/usuario/GerenciamentoUser';
 import GerenciamentoAgendamentoUser from '../(tabs)/agendamento/GerenciamentoAgendamentoUser';
@@ -26,37 +27,30 @@ import GerenciamentoAgendamento from '../(tabs)/agendamento/GerenciamentoAgendam
 import Relatorio from '../(tabs)/agendamento/Relatorio';
 import AlterarSenhaScreen from '../(tabs)/usuario/AlterarSenha';
 import RedefinirSenhaScreen from '../(tabs)/usuario/RedefinirSenha';
-import { View, Text, Image, StyleSheet } from 'react-native';
 import CustomDrawerContent from './CustomDrawerContent';
+
 type ColorScheme = 'light' | 'dark';
 
 const DrawerNavigator = createDrawerNavigator();
 const TabNavigator = createBottomTabNavigator();
-const Stack = createStackNavigator();
 
 function Tabs() {
-  const colorScheme = useColorScheme();
-
   return (
     <TabNavigator.Navigator
       initialRouteName="Home"
       screenOptions={({ route }: { route: RouteProp<any, any> }) => ({
         tabBarIcon: ({ color, size }: { color: string; size: number }) => {
-          let iconName: string;
-
           switch (route.name) {
             case 'Home':
-              iconName = 'home';
               return <MaterialIcons name="home" size={size} color={color} />;
             case 'Sobre nos':
-              iconName = 'info';
               return <MaterialIcons name="info" size={size} color={color} />;
             case 'Nossos serviços':
-              return <FontAwesome5 name="tools" size={size} color={color} />;
+              return <FontAwesome5 name="tools" size={size - 2} color={color} />;
             case 'Portfolio':
               return <MaterialIcons name="work" size={size} color={color} />;
             case 'Depoimentos':
-              return <FontAwesome5 name="comments" size={size} color={color} />;
+              return <FontAwesome5 name="comments" size={size - 2} color={color} />;
             case 'Noticias sobre nossos serviços':
               return <MaterialIcons name="article" size={size} color={color} />;
             case 'Contate -me':
@@ -65,12 +59,13 @@ function Tabs() {
               return <MaterialIcons name="home" size={size} color={color} />;
           }
         },
-        headerTintColor: '#fff',
+        headerTintColor: '#FFFFFF',
         headerTitleStyle: {
-          fontSize: 20,
+          fontSize: 18,
           fontWeight: 'bold',
-          textAlign: 'center',
+          letterSpacing: 1,
         },
+        headerTitleAlign: 'center',
         headerBackground: () => (
           <LinearGradient
             colors={['#1A1A1A', '#007BFF']} // Antracite para Azul Reator Arc
@@ -79,15 +74,15 @@ function Tabs() {
             end={[1, 0]}
           />
         ),
-        tabBarActiveTintColor: '#007BFF',
+        tabBarActiveTintColor: '#007BFF', // Glow ativo do Reator
         tabBarInactiveTintColor: '#8E8E93',
         tabBarLabel: ({ focused, color }) => (
-          <Text style={{ color, textAlign: 'center', fontSize: 10, fontWeight: focused ? 'bold' : 'normal' }}>
-            {route.name}
+          <Text style={{ color, textAlign: 'center', fontSize: 9, fontWeight: focused ? 'bold' : 'normal', letterSpacing: 0.3 }}>
+            {route.name === 'Noticias sobre nossos serviços' ? 'Notícias' : route.name}
           </Text>
         ),
         tabBarStyle: {
-          backgroundColor: '#121212', // Fundo escuro tecnológico
+          backgroundColor: '#121212', // Fundo escuro tecnológico absoluto
           borderTopLeftRadius: 20,
           borderTopRightRadius: 20,
           position: 'absolute',
@@ -95,20 +90,20 @@ function Tabs() {
           left: 0,
           right: 0,
           elevation: 10,
-          shadowColor: '#000',
+          shadowColor: '#000000',
           shadowOffset: { width: 0, height: -4 },
-          shadowOpacity: 0.3,
+          shadowOpacity: 0.4,
           shadowRadius: 10,
-          paddingBottom: 10,
+          paddingBottom: 8,
           height: 65,
-          borderTopWidth: 1,
-          borderTopColor: 'rgba(0, 123, 255, 0.3)',
+          borderTopWidth: 1.5,
+          borderTopColor: 'rgba(0, 123, 255, 0.3)', // Detalhe em azul energizado
         },
       })}
     >
       <TabNavigator.Screen name="Home" component={HomeScreen} options={{ title: 'Página Inicial' }} />
       <TabNavigator.Screen name="Sobre nos" component={AboutScreen} options={{ title: 'Sobre Nós' }} />
-      <TabNavigator.Screen name="Nossos serviços" component={ServiceScreen} options={{ title: 'Nossos Serviços' }} />
+      <TabNavigator.Screen name="Nossos serviços" component={ServiceScreen} options={{ title: 'Serviços' }} />
       <TabNavigator.Screen name="Portfolio" component={PortfolioScreen} options={{ title: 'Portfólio' }} />
       <TabNavigator.Screen name="Depoimentos" component={TestimonialScreen} options={{ title: 'Depoimentos' }} />
       <TabNavigator.Screen name="Noticias sobre nossos serviços" component={BlogScreen} options={{ title: 'Notícias' }} />
@@ -118,47 +113,22 @@ function Tabs() {
 }
 
 export default function DrawerLayout() {
-  const colorScheme = useColorScheme() as ColorScheme;
   const [userType, setUserType] = useState<string | null>(null);
-  const [userEmail, setUserEmail] = useState<string | null>(null);
-  const [userPhoto, setUserPhoto] = useState<string | null>(null);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [nome, setNome] = useState<string | null>(null);
-  const [user, setUser] = useState<{ email: string; userType: string; photo?: string } | null>(null);
   const [loading, setLoading] = useState(true);
   
+  const loadUserData = async () => {
+    try {
+      const userTypeStored = await AsyncStorage.getItem('userType');
+      setUserType(userTypeStored);
+    } catch (error) {
+      console.error('Erro ao obter dados do AsyncStorage:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchUserData = async () => {
-      try {
-        const email = await AsyncStorage.getItem('userEmail');
-        const userTypeStored = await AsyncStorage.getItem('userType');
-        const photo = await AsyncStorage.getItem('userPhoto');
-        const id = await AsyncStorage.getItem('userId');
-        const nomeCompleto = await AsyncStorage.getItem('nome');
-
-        if (email && userTypeStored) {
-          setUser({ email, userType: userTypeStored, photo: photo || undefined });
-        }
-
-        if (userTypeStored) {
-          setUserType(userTypeStored);
-        }
-
-        if (id) {
-          setUserId(id);
-        }
-
-        if (nomeCompleto) {
-          setNome(nomeCompleto);
-        }
-      } catch (error) {
-        console.error('Erro ao carregar dados do usuário:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchUserData();
+    loadUserData();
   }, []);
 
   if (loading) {
@@ -169,45 +139,8 @@ export default function DrawerLayout() {
     try {
       await AsyncStorage.clear();
       setUserType(null);
-      setUserEmail(null);
-      setUserPhoto(null);
-      setUserId(null);
-      setNome(null);
-      setUser(null);
     } catch (error) {
       console.error('Erro ao remover dados do usuário:', error);
-    }
-  };
-
-  const loadUserData = async () => {
-    try {
-      const [
-        userTypeStored,
-        emailStored,
-        photoStored,
-        userIdStored,
-        nomeStored,
-      ] = await Promise.all([
-        AsyncStorage.getItem('userType'),
-        AsyncStorage.getItem('userEmail'),
-        AsyncStorage.getItem('userPhoto'),
-        AsyncStorage.getItem('userId'),
-        AsyncStorage.getItem('nome'),
-      ]);
-
-      setUserType(userTypeStored);
-      setUserEmail(emailStored);
-      setUserPhoto(photoStored);
-      setUserId(userIdStored);
-      setNome(nomeStored);
-
-      if (emailStored && userTypeStored) {
-        setUser({ email: emailStored, userType: userTypeStored, photo: photoStored || undefined });
-      }
-      setLoading(false);
-    } catch (error) {
-      console.error('Erro ao obter dados do AsyncStorage:', error);
-      setLoading(false);
     }
   };
 
@@ -216,15 +149,18 @@ export default function DrawerLayout() {
       drawerContent={(props) => <CustomDrawerContent {...props} />}
       screenOptions={({ navigation }) => ({
         drawerStyle: {
-          backgroundColor: '#1A1A1A', // Drawer escuro (Stark Tech)
-          width: 260,
-          borderRightWidth: 1,
+          backgroundColor: '#1A1A1A', // Painel Lateral Escuro Stark
+          width: 270,
+          borderRightWidth: 1.5,
           borderRightColor: '#007BFF',
         },
         drawerActiveTintColor: '#007BFF',
         drawerInactiveTintColor: '#E0E0E0',
         drawerActiveBackgroundColor: 'rgba(0, 123, 255, 0.1)',
-        
+        drawerLabelStyle: {
+          fontWeight: '500',
+          letterSpacing: 0.5
+        },
         headerLeft: () => (
           <Pressable
             onPress={async () => {
@@ -233,7 +169,7 @@ export default function DrawerLayout() {
             }}
             style={{ marginLeft: 15 }}
           >
-            <MaterialIcons name="menu" size={28} color="#fff" />
+            <MaterialIcons name="menu" size={28} color="#FFFFFF" />
           </Pressable>
         ),
       })}
@@ -247,22 +183,22 @@ export default function DrawerLayout() {
               <Image
                 source={require('../../assets/images/logo.png')}
                 style={{
-                  width: 35,
-                  height: 35,
+                  width: 32,
+                  height: 32,
                   marginRight: 10,
-                  borderRadius: 17.5,
-                  borderWidth: 1,
-                  borderColor: '#fff',
+                  borderRadius: 16,
+                  borderWidth: 1.5,
+                  borderColor: '#C5A059', // Sutil acabamento em Dourado Stark Luxo
                 }}
                 resizeMode="contain"
               />
-              <Text style={{ color: '#fff', fontSize: 18, fontWeight: 'bold', letterSpacing: 1 }}>
-                ELYSIUM BEAUTY
+              <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: 'bold', letterSpacing: 1.5 }}>
+                STARK DESIGN
               </Text>
             </View>
           ),
           headerTitleAlign: 'center',
-          headerTintColor: '#fff',
+          headerTintColor: '#FFFFFF',
           headerBackground: () => (
             <LinearGradient
               colors={['#1A1A1A', '#007BFF']}
@@ -292,7 +228,7 @@ export default function DrawerLayout() {
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
                 <MaterialIcons name="login" size={24} color={color} />
               ),
@@ -312,7 +248,7 @@ export default function DrawerLayout() {
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
                 <MaterialIcons name="person-add" size={24} color={color} />
               ),
@@ -330,15 +266,15 @@ export default function DrawerLayout() {
               title: 'Painel Administrativo',
               headerBackground: () => (
                 <LinearGradient
-                  colors={['#0D0D0D', '#007BFF']}
+                  colors={['#1A1A1A', '#007BFF']}
                   style={{ flex: 1 }}
                   start={[0, 0]}
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
-                <FontAwesome5 name="users-cog" size={22} color={color} />
+                <FontAwesome5 name="users-cog" size={20} color={color} />
               ),
             }}
           />
@@ -349,19 +285,18 @@ export default function DrawerLayout() {
               title: 'Controle de Agenda',
               headerBackground: () => (
                 <LinearGradient
-                  colors={['#0D0D0D', '#007BFF']}
+                  colors={['#1A1A1A', '#007BFF']}
                   style={{ flex: 1 }}
                   start={[0, 0]}
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
                 <MaterialCommunityIcons name="calendar-edit" size={24} color={color} />
               ),
             }}
           />
-
           <DrawerNavigator.Screen
             name="GerenciamentoServico"
             component={GerenciamentoServico}
@@ -369,15 +304,15 @@ export default function DrawerLayout() {
               title: 'Catálogo de Serviços',
               headerBackground: () => (
                 <LinearGradient
-                  colors={['#0D0D0D', '#007BFF']}
+                  colors={['#1A1A1A', '#007BFF']}
                   style={{ flex: 1 }}
                   start={[0, 0]}
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
-                <FontAwesome5 name="concierge-bell" size={22} color={color} />
+                <FontAwesome5 name="concierge-bell" size={20} color={color} />
               ),
             }}
           />
@@ -388,13 +323,13 @@ export default function DrawerLayout() {
               title: 'Análise de Dados',
               headerBackground: () => (
                 <LinearGradient
-                  colors={['#0D0D0D', '#007BFF']}
+                  colors={['#1A1A1A', '#007BFF']}
                   style={{ flex: 1 }}
                   start={[0, 0]}
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
                 <MaterialIcons name="analytics" size={24} color={color} />
               ),
@@ -413,13 +348,12 @@ export default function DrawerLayout() {
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
                 <MaterialIcons name="password" size={24} color={color} />
               ),
             }}
           />
-
           <DrawerNavigator.Screen
             name="RedefinirSenha"
             component={RedefinirSenhaScreen}
@@ -433,7 +367,7 @@ export default function DrawerLayout() {
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
                 <MaterialIcons name="lock-reset" size={24} color={color} />
               ),
@@ -443,10 +377,10 @@ export default function DrawerLayout() {
             name="Sair"
             options={{
               title: 'Desconectar Protocolo',
-              drawerIcon: ({ color }) => (
+              drawerIcon: () => (
                 <MaterialIcons name="logout" size={24} color="#FF3B30" />
               ),
-              drawerLabelStyle: { color: '#FF3B30' }
+              drawerLabelStyle: { color: '#FF3B30', fontWeight: 'bold' }
             }}
             component={() => null}
             listeners={({ navigation }) => ({
@@ -474,7 +408,7 @@ export default function DrawerLayout() {
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
                 <MaterialCommunityIcons name="calendar-check" size={24} color={color} />
               ),
@@ -493,9 +427,9 @@ export default function DrawerLayout() {
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
-                <FontAwesome5 name="calendar-plus" size={22} color={color} />
+                <FontAwesome5 name="calendar-plus" size={20} color={color} />
               ),
             }}
           />
@@ -512,7 +446,7 @@ export default function DrawerLayout() {
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
                 <MaterialIcons name="password" size={24} color={color} />
               ),
@@ -531,7 +465,7 @@ export default function DrawerLayout() {
                   end={[1, 0]}
                 />
               ),
-              headerTintColor: '#fff',
+              headerTintColor: '#FFFFFF',
               drawerIcon: ({ color }) => (
                 <MaterialIcons name="lock-reset" size={24} color={color} />
               ),
@@ -541,17 +475,18 @@ export default function DrawerLayout() {
             name="Sair"
             options={{
               title: 'Sair do Sistema',
-              drawerIcon: ({ color }) => (
+              drawerIcon: () => (
                 <MaterialIcons name="logout" size={24} color="#FF3B30" />
               ),
-              drawerLabelStyle: { color: '#FF3B30' }
-            }}
-            listeners={{
-              focus: () => {
-                handleLogout();
-              },
+              drawerLabelStyle: { color: '#FF3B30', fontWeight: 'bold' }
             }}
             component={() => null}
+            listeners={({ navigation }) => ({
+              focus: () => {
+                handleLogout();
+                navigation.closeDrawer();
+              },
+            })}
           />
         </>
       )}
@@ -563,26 +498,8 @@ const styles = StyleSheet.create({
   headerGradient: {
     flex: 1,
   },
-  headerTitleContainer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  logo: {
-    width: 40,
-    height: 40,
-  },
   container: {
     flex: 1,
-    backgroundColor: '#0D0D0D', // Fundo principal escuro
-  },
-  headerTitleText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: 'bold',
+    backgroundColor: '#121212',
   },
 });

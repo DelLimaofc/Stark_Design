@@ -6,11 +6,11 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 
 const images = {
-  b1: require('../../../assets/images/b1.png'),
-  b2: require('../../../assets/images/b2.png'),
-  b3: require('../../../assets/images/b3.png'),
-  b4: require('../../../assets/images/b4.png'),
-  b5: require('../../../assets/images/b5.png'),
+  b1: require('../../../assets/images/mark1.png'),
+  b2: require('../../../assets/images/ajustedechassis2.png'),
+  b3: require('../../../assets/images/protocolovingador3.png'),
+  b4: require('../../../assets/images/descontaminacaonano4.png'),
+  b5: require('../../../assets/images/revestimentodetitanio5.png'),
 };
 
 interface BlogPost {
@@ -25,7 +25,7 @@ interface BlogPost {
 const blogPosts: BlogPost[] = [
   {
     id: '1',
-    title: 'Cuidados com a pele durante o verão',
+    title: 'Corte preciso e geométrico para otimizar sua aerodinâmica facial.',
     date: '20 de março de 2024',
     author: 'Brasil Agora',
     image: images.b1,
@@ -33,7 +33,7 @@ const blogPosts: BlogPost[] = [
   },
   {
     id: '2',
-    title: 'Benefícios do tratamento facial com produtos naturais',
+    title: 'Escultura de barba com hidratação térmica e redução de atrito.',
     date: '24 de maio de 2022',
     author: 'Marie Claire',
     image: images.b2,
@@ -41,7 +41,7 @@ const blogPosts: BlogPost[] = [
   },
   {
     id: '3',
-    title: 'Dicas de beleza para uma pele radiante no inverno',
+    title: 'Upgrade completo para uma presença de liderança em qualquer missão. ',
     date: '29 de fevereiro de 2024',
     author: 'iapcosmeticos',
     image: images.b3,
@@ -49,7 +49,7 @@ const blogPosts: BlogPost[] = [
   },
   {
     id: '4',
-    title: 'Os melhores tratamentos para rejuvenescimento facial',
+    title: 'Limpeza profunda dos poros com esfoliação iônica e ozônio.',
     date: '30 de abril de 2024',
     author: 'Dermaclub',
     image: images.b4,
@@ -57,7 +57,7 @@ const blogPosts: BlogPost[] = [
   },
   {
     id: '5',
-    title: 'Cuidados com a pele no dia a dia: dicas essenciais',
+    title: 'Camuflagem de fios e falhas com pigmentação de alta fixação.',
     date: '04 de janeiro de 2024',
     author: 'Vogue',
     image: images.b5,

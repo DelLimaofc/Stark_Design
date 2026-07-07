@@ -13,7 +13,6 @@ import {
   Modal,
   TextInput,
   TouchableOpacity,
-  Button,
   ActivityIndicator,
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -32,7 +31,7 @@ const CustomDrawerContent: React.FC<DrawerContentComponentProps> = (props) => {
   const [nome, setNome] = useState<string | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [nomeEditado, setNomeEditado] = useState('');
-  const [loading, setLoading] = useState(false); // 🔄 estado do loader
+  const [loading, setLoading] = useState(false);
 
   const isDrawerOpen = useDrawerStatus();
   const fadeAnim = useState(new Animated.Value(0))[0];
@@ -78,9 +77,10 @@ const CustomDrawerContent: React.FC<DrawerContentComponentProps> = (props) => {
   }, [user]);
 
   const handleSalvarEdicao = async () => {
+    if (!nomeEditado.trim()) return;
     try {
-      await AsyncStorage.setItem('nome', nomeEditado);
-      setNome(nomeEditado);
+      await AsyncStorage.setItem('nome', nomeEditado.trim());
+      setNome(nomeEditado.trim());
       setModalVisible(false);
     } catch (e) {
       console.error('Erro ao salvar nome:', e);
@@ -92,10 +92,13 @@ const CustomDrawerContent: React.FC<DrawerContentComponentProps> = (props) => {
       <View style={styles.header}>
         {user && (
           <IconButton
-            icon="pencil"
+            icon="pencil text"
             iconColor="#007BFF" // Azul Reator Arc
-            size={20}
-            onPress={() => setModalVisible(true)}
+            size={18}
+            onPress={() => {
+              setNomeEditado(nome || '');
+              setModalVisible(true)}
+            }
             style={styles.topLeftIcon}
             accessibilityLabel="Editar nome"
           />
@@ -123,10 +126,10 @@ const CustomDrawerContent: React.FC<DrawerContentComponentProps> = (props) => {
                 onLoadEnd={() => setLoading(false)}
               />
             </View>
-            <Text style={styles.name}>{nome ? nome : 'Usuário Elysium'}</Text>
+            <Text style={styles.name}>{nome ? nome : 'Operador Stark'}</Text>
             <Text style={styles.info}>ID: {userId ?? '---'}</Text>
             <View style={styles.badge}>
-                <Text style={styles.badgeText}>{user.userType === '0' ? 'ADMINISTRADOR' : 'CLIENTE VIP'}</Text>
+              <Text style={styles.badgeText}>{user.userType === '0' ? 'ADMINISTRADOR' : 'CLIENTE VIP'}</Text>
             </View>
             <Text style={styles.emailText}>{user.email}</Text>
           </>
@@ -137,7 +140,7 @@ const CustomDrawerContent: React.FC<DrawerContentComponentProps> = (props) => {
         )}
       </View>
 
-      <View style={{ flex: 1, paddingTop: 10 }}>
+      <View style={{ flex: 1, paddingTop: 12 }}>
         <DrawerItemList {...props} />
       </View>
 
@@ -154,15 +157,16 @@ const CustomDrawerContent: React.FC<DrawerContentComponentProps> = (props) => {
               value={nomeEditado}
               onChangeText={setNomeEditado}
               placeholder="Digite o novo nome"
-              placeholderTextColor="#666"
+              placeholderTextColor="#525866"
               style={styles.input}
+              autoCapitalize="words"
             />
-            <View style={{ flexDirection: 'row', gap: 10, marginTop: 15 }}>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 20 }}>
               <TouchableOpacity style={styles.saveButton} onPress={handleSalvarEdicao}>
                 <Text style={styles.buttonText}>SALVAR</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.cancelButton} onPress={() => setModalVisible(false)}>
-                <Text style={styles.buttonText}>CANCELAR</Text>
+                <Text style={[styles.buttonText, { color: '#8E8E93' }]}>CANCELAR</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -176,46 +180,50 @@ export default CustomDrawerContent;
 
 const styles = StyleSheet.create({
   header: {
-    padding: 30,
+    paddingTop: 40,
+    paddingBottom: 25,
     backgroundColor: '#121212', // Antracite Profundo
     alignItems: 'center',
-    borderBottomWidth: 1,
+    borderBottomWidth: 1.5,
     borderBottomColor: '#007BFF', // Linha de luz Arc
   },
   avatar: {
     width: 85,
     height: 85,
     borderRadius: 42.5,
-    marginBottom: 15,
-    backgroundColor: '#2A2E32',
+    marginBottom: 12,
+    backgroundColor: '#24272B',
     borderWidth: 2,
-    borderColor: '#C5A059', // Borda Ouro
+    borderColor: '#C5A059', // Borda Ouro Stark
   },
   name: {
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: 'bold',
-    color: '#C5A059', // Ouro Champagne
+    color: '#E0E0E0', 
     letterSpacing: 1,
     textTransform: 'uppercase',
+    textAlign: 'center',
+    paddingHorizontal: 15,
   },
   info: {
     fontSize: 11,
     color: '#8E8E93',
     marginTop: 4,
+    letterSpacing: 0.5,
   },
   emailText: {
     fontSize: 12,
-    color: '#E0E0E0',
+    color: '#8E8E93',
     marginTop: 8,
   },
   badge: {
-    backgroundColor: 'rgba(0, 123, 255, 0.15)',
+    backgroundColor: 'rgba(0, 123, 255, 0.1)',
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 4,
     marginTop: 10,
     borderWidth: 1,
-    borderColor: '#007BFF',
+    borderColor: 'rgba(0, 123, 255, 0.4)',
   },
   badgeText: {
     color: '#007BFF',
@@ -224,47 +232,50 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   loggedOutText: {
-    fontSize: 14,
+    fontSize: 13,
     color: '#FF3B30',
     fontWeight: 'bold',
     letterSpacing: 2,
     textAlign: 'center',
+    paddingVertical: 20,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.8)',
+    backgroundColor: 'rgba(0, 0, 0, 0.85)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   modalContent: {
     width: '85%',
-    backgroundColor: '#1A1A1A',
+    backgroundColor: '#151719', // --stark-panel profundo
     padding: 25,
-    borderRadius: 4,
-    borderWidth: 1,
+    borderRadius: 8,
+    borderWidth: 1.5,
     borderColor: '#007BFF',
-    elevation: 10,
+    elevation: 12,
   },
   modalTitle: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: 'bold',
     color: '#007BFF',
-    letterSpacing: 1,
+    letterSpacing: 1.5,
     marginBottom: 15,
   },
   input: {
-    backgroundColor: '#0D0D0D',
+    backgroundColor: '#121212',
     borderWidth: 1,
-    borderColor: 'rgba(197, 160, 89, 0.4)',
-    borderRadius: 4,
+    borderColor: '#24272B',
+    borderRadius: 6,
     padding: 12,
-    color: '#FFF',
+    color: '#E0E0E0',
+    fontSize: 14,
   },
   topLeftIcon: {
     position: 'absolute',
-    top: 5,
-    left: 5,
+    top: 10,
+    left: 10,
     zIndex: 1,
+    margin: 0,
   },
   loader: {
     position: 'absolute',
@@ -276,21 +287,22 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#007BFF',
     padding: 12,
-    borderRadius: 4,
+    borderRadius: 6,
     alignItems: 'center',
   },
   cancelButton: {
     flex: 1,
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#666',
+    borderColor: '#24272B',
     padding: 12,
-    borderRadius: 4,
+    borderRadius: 6,
     alignItems: 'center',
   },
   buttonText: {
-    color: '#FFF',
+    color: '#FFFFFF',
     fontWeight: 'bold',
     fontSize: 12,
+    letterSpacing: 1,
   }
 });

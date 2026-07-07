@@ -29,13 +29,14 @@ const Usuario = sequelize.define('Usuario', {
   tipoUsuario: {
     type: DataTypes.INTEGER,
     allowNull: false,
+    field: 'tipousuario' // Mapeia o atributo JS para a coluna exata do SQL
   },
   foto: {
-    type: DataTypes.STRING(100),
+    type: DataTypes.STRING(255), // Aumentado para suportar caminhos de arquivos longos
     allowNull: false,
   },
 }, {
-  tableName: 'Tb_Usuario',
+  tableName: 'tb_usuario', // Nome exato da tabela no banco (minúsculo)
   timestamps: false,
 });
 

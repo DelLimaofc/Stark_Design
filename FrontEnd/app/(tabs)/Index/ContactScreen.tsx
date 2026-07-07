@@ -25,7 +25,7 @@ const ContactScreen = () => {
     <BackgroundGradient>
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.header}>
-          <Text style={styles.brand}>ELYSIUM BEAUTY</Text>
+          <Text style={styles.brand}>STARK DESIGN</Text>
         </Text>
 
         <View style={styles.section}>
@@ -37,29 +37,29 @@ const ContactScreen = () => {
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>SECURE PHONE:</Text>
-          <Text style={styles.sectionText}>+123-456-789</Text>
-          <Text style={styles.sectionText}>+111-222-333</Text>
+          <Text style={styles.sectionText}>61985122010</Text>
+          <Text style={styles.sectionText}>61985122010</Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>ENCRYPTED EMAIL:</Text>
-          <Text style={styles.sectionText}>info@elysiumbeauty.com</Text>
-          <Text style={styles.sectionText}>appointments@elysiumbeauty.com</Text>
+          <Text style={styles.sectionText}>info@starkdesign.com</Text>
+          <Text style={styles.sectionText}>appointments@starkdesign.com</Text>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionLabel}>SOCIAL NETWORK:</Text>
           <Text
             style={styles.link}
-            onPress={() => Linking.openURL("https://www.instagram.com/elysiumbeauty")}
+            onPress={() => Linking.openURL("https://www.instagram.com/starkdesign")}
           >
-            instagram.com/elysiumbeauty
+            instagram.com/starkdesign
           </Text>
           <Text
             style={styles.link}
-            onPress={() => Linking.openURL("https://www.facebook.com/elysiumbeauty")}
+            onPress={() => Linking.openURL("https://www.facebook.com/starkdesign")}
           >
-            facebook.com/elysiumbeauty
+            facebook.com/starkdesign
           </Text>
         </View>
 

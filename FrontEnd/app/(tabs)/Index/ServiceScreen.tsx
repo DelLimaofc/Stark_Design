@@ -64,33 +64,33 @@ export default function ServicesScreen() {
           <View style={styles.serviceContainer}>
             <ServiceItem
               icon="search"
-              title="Tratamentos Faciais Avançados"
-              description="Nossos tratamentos faciais incluem limpeza de pele profunda, peelings químicos, microagulhamento, laser facial, radiofrequência e hidratação facial intensiva."
+              title="Mark I"
+              description="Corte de precisão utilizando técnicas de geometria avançada para otimizar a aerodinâmica facial."
             />
             <ServiceItem
               icon="heart"
-              title="Tratamentos Corporais"
-              description="Oferecemos massagens terapêuticas, lipocavitação, criolipólise, radiofrequência corporal, endermologia e envoltórios corporais para desintoxicação e hidratação."
+              title="Ajuste de Chassis"
+              description="Escultura de barba com lâmina de precisão e hidratação térmica para reduzir o atrito e aumentar a autoridade."
             />
             <ServiceItem
               icon="cut"
-              title="Tratamentos Capilares"
-              description="Nossos tratamentos capilares incluem mesoterapia, terapia com LED, PRP capilar, detox capilar, hidratação e nutrição profunda dos fios."
+              title="Protocolo Vingador"
+              description="O upgrade completo, a sincronização total entre fios e face para uma presença de liderança em qualquer missão."
             />
             <ServiceItem
               icon="stethoscope"
-              title="Podologia"
-              description="Oferecemos tratamento de calos e calosidades, cuidados com unhas encravadas, tratamento de micoses, reflexologia podal, hidratação e esfoliação dos pés e tratamento para pés diabéticos."
+              title="Descontaminação Nano"
+              description="Remoção de impurezas e toxinas dos poros através de esfoliação iônica e vapor de ozônio."
             />
             <ServiceItem
               icon="leaf"
-              title="Bem-Estar e Terapias Alternativas"
-              description="Nossos serviços incluem aromaterapia, acupuntura estética, terapia com pedras quentes, reflexologia, reiki e meditação guiada."
+              title="Revestimento de Titânio"
+              description="Camuflagem de fios brancos ou falhas com pigmentos de alta fixação para um visual indestrutível."
             />
             <ServiceItem
               icon="cut"
-              title="Estética e Remodelação"
-              description="Oferecemos depilação a laser, tratamentos para estrias e cicatrizes, tratamentos para flacidez, bronzeamento artificial, clareamento de áreas específicas e esfoliação corporal."
+              title="Iniciativa Iron Man"
+              description="Preparação total para o grande evento,o que inclui massagem relaxante, cuidados premium e calibração de estilo."
             />
           </View>          
         </ScrollView>

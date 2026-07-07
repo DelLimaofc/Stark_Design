@@ -1,285 +1,167 @@
-import * as React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  SafeAreaView,
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  Alert,
+  StyleSheet,
+  Dimensions,
+  Platform,
+  KeyboardAvoidingView,
+  Image,
+} from 'react-native';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Provider as PaperProvider, DataTable, Modal, TextInput, Portal, IconButton, Button, Text } from 'react-native-paper';
-import { SafeAreaView, StyleSheet, ScrollView, Image, View, Alert } from 'react-native';
 import axios from 'axios';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import { useEffect, useState, useLayoutEffect } from 'react';
-import { Picker } from '@react-native-picker/picker';
-import { useNavigation } from '@react-navigation/native';
-import { StackNavigationProp } from '@react-navigation/stack';
+
+import {
+  Provider as PaperProvider,
+  Card,
+  Button,
+  Avatar,
+  TextInput,
+  Modal,
+  Portal,
+} from 'react-native-paper';
+
 import { LinearGradient } from 'expo-linear-gradient';
-import API_URL from '../../../conf/api'; // ajuste o caminho conforme a pasta
+import { Picker } from '@react-native-picker/picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback } from 'react';
-type RootStackParamList = {
-  Home: undefined;
-  GerenciamentoAgendamentoUser: undefined;
-};
 
-const horarios = [
-  '08:00:00',
-  '09:00:00',
-  '10:00:00',
-  '11:00:00',
-  '12:00:00',
-];
+import API_URL from '../../../conf/api';
 
-type Agendamento = {
+const { width } = Dimensions.get('window');
+
+interface Agendamento {
   id?: number;
   dataAtendimento: string;
   dthoraAgendamento: string;
   horario: string;
-  usuario_id: number;
-  servico_id: number;
   usuarioNome?: string;
   tipoServico?: string;
   usuarioEmail?: string;
   valor?: number;
   fk_usuario_id: number;
   fk_servico_id: number;
-};
+}
 
-type AgendamentoInsercao = {
-  dataAtendimento: string;
-  dthoraAgendamento: string;
-  horario: string;
-  fk_usuario_id: number;
-  fk_servico_id: number;
-};
-
-type Servico = {
+interface Servico {
   id: number;
   tiposervico: string;
   valor: number;
-};
-
-type Usuario = {
-  id: number;
-  nome: string;
-  email: string;
-  tipoUsuario: number;
-};
+}
 
 const GerenciamentoAgendamentoUser = () => {
 
-  const navigation = useNavigation<StackNavigationProp<RootStackParamList>>();
-
-  const [visible, setVisible] = React.useState({
-    addAgendamento: false,
-    editAgendamento: false,
-    deleteAgendamento: false,
+  const [visible, setVisible] = useState({
+    add: false,
+    edit: false,
+    delete: false,
   });
 
-  const [currentAgendamento, setCurrentAgendamento] = React.useState<Agendamento | null>(null);
-  const [agendamentos, setAgendamentos] = React.useState<Agendamento[]>([]);
-  const [newAgendamento, setNewAgendamento] = React.useState<AgendamentoInsercao>({
+  const [agendamentos, setAgendamentos] = useState<Agendamento[]>([]);
+  const [currentAgendamento, setCurrentAgendamento] = useState<Agendamento | null>(null);
+
+  const [newAgendamento, setNewAgendamento] = useState<Agendamento>({
     dataAtendimento: '',
     dthoraAgendamento: '',
     horario: '',
     fk_usuario_id: 0,
     fk_servico_id: 0,
   });
-  const [showDatePicker, setShowDatePicker] = React.useState(false);
-  const [selectedDate, setSelectedDate] = React.useState(new Date());
+
+  const [searchQuery, setSearchQuery] = useState('');
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [selectedServico, setSelectedServico] = useState('');
-  const [selectedUsuario, setSelectedUsuario] = useState('');
-  const [usuarios, setUsuarios] = useState<Usuario[]>([]);
-  const [selectedHorario, setSelectedHorario] = useState('');
-  const [selectedDataAtendimento, setSelectedDataAtendimento] = useState('');
-  const [selectedDateEditar, setSelectedDateEditar] = useState(new Date());
-  const [showDatePickerEditar, setShowDatePickerEditar] = useState(false); // Para o modal de edição
-  const [selectedHorarioEditar, setSelectedHorarioEditar] = useState('');
-  const [searchQuery, setSearchQuery] = React.useState(''); // Estado para armazenar a pesquisa
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
-  // Filtra os usuários com base na pesquisa
-  const filteredAgendamentos = agendamentos.filter(agendamento => {
+  const horarios = [
+    '08:00:00',
+    '09:00:00',
+    '10:00:00',
+    '11:00:00',
+    '12:00:00',
+  ];
+
+  const filteredAgendamentos = agendamentos.filter((item) => {
     const query = searchQuery.toLowerCase();
+
     return (
-      agendamento.dataAtendimento.toLowerCase().includes(query) ||
-      agendamento.usuarioNome?.toLowerCase().includes(query) || // Verifica se usuarioNome existe e faz a comparação
-      agendamento.tipoServico?.toLowerCase().includes(query) || // Adiciona pesquisa pelo tipoServico
-      agendamento.usuarioEmail?.toLowerCase().includes(query) || // Adiciona pesquisa pelo usuarioEmail
-      agendamento.valor?.toString().includes(query) // Converte valor para string para comparação
+      item.tipoServico?.toLowerCase().includes(query) ||
+      item.usuarioNome?.toLowerCase().includes(query) ||
+      item.dataAtendimento?.toLowerCase().includes(query)
     );
   });
 
-  const [userType, setUserType] = useState<string | null>(null); // Estado do tipo de usuário
-  const [loading, setLoading] = useState(true); // Estado para controle de carregamento
-
-  useEffect(() => {
-    navigation.setOptions({ title: 'Gerenciamento de Agendamentos' });
-  }, []);
-
-  useEffect(() => {
-    const now = new Date();
-    const options = { timeZone: 'America/Sao_Paulo' };
-    const localDate = now.toLocaleString('sv-SE', options);
-    const utcDate = new Date(localDate + 'Z');
-    setNewAgendamento(prev => ({ ...prev, dthoraAgendamento: utcDate.toISOString() }));
-  }, []);
-
   const fetchAgendamentos = async () => {
     try {
-      // Recupera o e-mail armazenado no AsyncStorage
-      const userEmailStored = await AsyncStorage.getItem('userEmail');
+      const email = await AsyncStorage.getItem('userEmail');
 
-      // Verifica se o e-mail foi recuperado corretamente
-      if (!userEmailStored) {
-        console.error('E-mail não encontrado no AsyncStorage.');
-        return;
-      }
-
-      // Faz a requisição para o novo endpoint com o e-mail na query string
       const response = await axios.get(`${API_URL}/agendamentosUser`, {
-        params: {
-          email: userEmailStored  // Passando o e-mail como parâmetro na URL
-        }
+        params: { email },
       });
 
-      // Mapeia os dados da resposta
-      const agendamentosData = response.data.map((item: any) => ({
+      const data = response.data.map((item: any) => ({
         id: item.agendamento_id,
         dataAtendimento: item.dataatendimento,
         dthoraAgendamento: item.dthoraagendamento,
         horario: item.horario,
         usuarioNome: item.usuario_nome,
-        usuario_id: item.usuario_id,
-        servico_id: item.servico_id,
         tipoServico: item.tiposervico,
         usuarioEmail: item.usuario_email,
         valor: item.valor,
+        fk_usuario_id: item.usuario_id,
+        fk_servico_id: item.servico_id,
       }));
 
-      // Atualiza o estado com os dados dos agendamentos
-      setAgendamentos(agendamentosData);
+      setAgendamentos(data);
 
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        console.error('Erro ao buscar agendamentos:', error.message);
-      } else {
-        console.error('Erro desconhecido ao buscar agendamentos:', error);
-      }
+    } catch (error) {
+      console.log(error);
     }
   };
 
   const fetchServicos = async () => {
     try {
       const response = await axios.get(`${API_URL}/servicos`);
-      const servicosData: Servico[] = response.data.map((item: any) => ({
-        id: item.id,
-        tiposervico: item.tiposervico,
-        valor: item.valor,
-      }));
-      setServicos(servicosData);
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        console.error('Erro ao buscar serviços:', error.message);
-      } else {
-        console.error('Erro desconhecido ao buscar serviços:', error);
-      }
-    }
-  };
 
-  const fetchUsuarios = async () => {
-    try {
-      const response = await axios.get(`${API_URL}/usuarios`);
-      const usuariosData: Usuario[] = response.data.map((item: any) => ({
-        id: item.id,
-        nome: item.nome,
-        email: item.email,
-        tipoUsuario: item.tipoUsuario,
-      }));
-      setUsuarios(usuariosData);
-    } catch (error: unknown) {
-      if (error instanceof Error) {
-        console.error('Erro ao buscar usuários:', error.message);
-      } else {
-        console.error('Erro desconhecido ao buscar usuários:', error);
-      }
+      setServicos(response.data);
+
+    } catch (error) {
+      console.log(error);
     }
   };
 
   const addAgendamento = async () => {
-    console.log('Novo Agendamento:', newAgendamento);
 
-    if (!newAgendamento.dataAtendimento || !newAgendamento.horario || newAgendamento.fk_servico_id <= 0) {
-      Alert.alert(
-        "Campos Obrigatórios",
-        "Por favor, preencha todos os campos obrigatórios: data de atendimento, horário, usuário e serviço.",
-        [{ text: "OK" }]
-      );
-      return; // Interrompe a execução da função se a validação falhar
-    }
-
-    await fetchAgendamentos();
-
-    const [day1, month1, year1] = newAgendamento.dataAtendimento.split('/');
-    const formattedDataAtendimento1 = `${year1}-${month1}-${day1}`;
-
-    const horarioIndisponivel = agendamentos.some(agendamento => {
-      if (!agendamento.dataAtendimento) {
-        console.warn('dataAtendimento está indefinido para um dos agendamentos:', agendamento);
-        return false; // Ignora este agendamento
-      }
-      return agendamento.dataAtendimento === formattedDataAtendimento1 &&
-        agendamento.horario === newAgendamento.horario;
-    });
-
-    if (horarioIndisponivel) {
-      const horariosIndisponiveis = agendamentos
-        .filter(agendamento => agendamento.dataAtendimento === formattedDataAtendimento1)
-        .map(agendamento => agendamento.horario);
-
-      const horariosDisponiveis = horarios.filter(horario => !horariosIndisponiveis.includes(horario));
-
-      if (horariosDisponiveis.length > 0) {
-        Alert.alert(
-          "Horário Indisponível",
-          `Este horário e data de atendimento já estão ocupados. Horários disponíveis para a data ${newAgendamento.dataAtendimento}: ${horariosDisponiveis.join(', ')}`,
-          [{ text: "OK" }]
-        );
-      } else {
-        Alert.alert(
-          "Horário Indisponível",
-          `Este horário e data de atendimento já estão ocupados. Não há horários disponíveis para a data ${newAgendamento.dataAtendimento}.`,
-          [{ text: "OK" }]
-        );
-      }
+    if (
+      !newAgendamento.dataAtendimento ||
+      !newAgendamento.horario ||
+      !newAgendamento.fk_servico_id
+    ) {
+      Alert.alert('JARVIS', 'Por favor, preencha todos os campos do protocolo.');
       return;
     }
 
-    const [day, month, year] = newAgendamento.dataAtendimento.split('/');
-    const formattedDataAtendimento = `${year}-${month}-${day}`;
-
-    const userId = await AsyncStorage.getItem('userId');
-
-    // Verifique se o userId não é null e converta para número
-    if (userId === null) {
-      console.error('userId não encontrado no AsyncStorage');
-      return;  // Ou trate o erro de forma adequada
-    }
-
-    // Converta o userId para número
-    const userIdNumber = Number(userId);
-
-    if (isNaN(userIdNumber)) {
-      console.error('userId não é um número válido');
-      return;  // Ou trate o erro de forma adequada
-    }
-
-    // Agora, crie o objeto novoAgendamento com o userId convertido
-    const novoAgendamento: AgendamentoInsercao = {
-      dataAtendimento: formattedDataAtendimento,
-      dthoraAgendamento: new Date().toISOString(),
-      horario: newAgendamento.horario,
-      fk_usuario_id: userIdNumber,  // Agora passa o userId convertido para número
-      fk_servico_id: newAgendamento.fk_servico_id,
-    };
-
     try {
-      await axios.post(`${API_URL}/agendamento/inserir`, novoAgendamento);
+
+      const userId = await AsyncStorage.getItem('userId');
+
+      await axios.post(`${API_URL}/agendamento/inserir`, {
+        dataAtendimento: newAgendamento.dataAtendimento,
+        dthoraAgendamento: new Date().toISOString(),
+        horario: newAgendamento.horario,
+        fk_usuario_id: Number(userId),
+        fk_servico_id: newAgendamento.fk_servico_id,
+      });
+
+      Alert.alert('Stark Design', 'Upgrade agendado com sucesso.');
+
+      hideModal('add');
+
       setNewAgendamento({
         dataAtendimento: '',
         dthoraAgendamento: '',
@@ -287,738 +169,646 @@ const GerenciamentoAgendamentoUser = () => {
         fk_usuario_id: 0,
         fk_servico_id: 0,
       });
-      setSelectedServico(''); // Resetando o estado selectedServico
-      setSelectedUsuario(''); // Resetando o estado selectedUsuario
-      hideModal('addAgendamento');
+
       fetchAgendamentos();
 
-      Alert.alert(
-        "Agendamento Adicionado",
-        "O agendamento foi adicionado com sucesso!",
-        [{ text: "OK" }]
-      );
     } catch (error) {
-      console.error('Erro ao adicionar agendamento:', error);
+      console.log(error);
+      Alert.alert('Erro', 'Falha ao processar requisição.');
     }
-  };
-
-  const validateAndUpdateAgendamento = () => {
-    // Verifica se currentAgendamento não é nulo
-    if (!currentAgendamento) {
-      Alert.alert("Erro", "Agendamento não encontrado.");
-      return;
-    }
-
-    // Verifica se os campos obrigatórios estão preenchidos
-    if (!selectedDataAtendimento || !selectedHorarioEditar || !selectedServico) {
-      Alert.alert(
-        "Campos Obrigatórios",
-        "Por favor, preencha todos os campos obrigatórios: data de atendimento, horário, usuário e serviço.",
-        [{ text: "OK" }]
-      );
-      return; // Interrompe a execução da função se a validação falhar
-    }
-
-    // Verifica se já existe um agendamento com a mesma data e horário
-    const agendamentoExistente = agendamentos.find(agendamento =>
-      agendamento.dataAtendimento === selectedDataAtendimento &&
-      agendamento.horario === selectedHorarioEditar
-    );
-
-    if (agendamentoExistente) {
-      // Se o horário já estiver ocupado, verifica os horários disponíveis
-      const horariosIndisponiveis = agendamentos
-        .filter(agendamento => agendamento.dataAtendimento === selectedDataAtendimento)
-        .map(agendamento => agendamento.horario);
-
-      const horariosDisponiveis = horarios.filter(horario => !horariosIndisponiveis.includes(horario));
-
-      if (horariosDisponiveis.length > 0) {
-        Alert.alert(
-          "Horário Indisponível",
-          `Este horário e data de atendimento já estão ocupados. Horários disponíveis para a data ${selectedDataAtendimento}: ${horariosDisponiveis.join(', ')}`,
-          [{ text: "OK" }]
-        );
-      } else {
-        Alert.alert(
-          "Horário Indisponível",
-          `Este horário e data de atendimento já estão ocupados. Não há horários disponíveis para a data ${selectedDataAtendimento}.`,
-          [{ text: "OK" }]
-        );
-      }
-      return; // Interrompe a execução da função se já existir um agendamento
-    }
-
-    // Se todas as validações passarem, chama a função de atualização
-    updateAgendamento();
   };
 
   const updateAgendamento = async () => {
-    if (currentAgendamento?.id) {
-      console.log('Dados a serem enviados:', currentAgendamento); // Adiciona o log para verificar os dados
 
-      // Recupera o userId do AsyncStorage
+    if (!currentAgendamento?.id) return;
+
+    try {
+
       const userId = await AsyncStorage.getItem('userId');
 
-      // Verifica se o userId foi encontrado e converte para número
-      if (!userId) {
-        console.error('userId não encontrado no AsyncStorage');
-        Alert.alert('Erro', 'userId não encontrado. Faça login novamente.');
-        return; // Impede a atualização se o userId não for encontrado
-      }
-
-      const userIdNumber = Number(userId);
-
-      if (isNaN(userIdNumber)) {
-        console.error('userId não é um número válido');
-        Alert.alert('Erro', 'O userId é inválido. Tente novamente.');
-        return; // Impede a atualização se o userId for inválido
-      }
-
-      // Agora, cria o objeto com os dados do agendamento atualizado
-      const agendamentoAtualizado = {
-        dataatendimento: currentAgendamento.dataAtendimento, // Certifique-se de que isso está no formato correto
-        dthoraAgendamento: currentAgendamento.dthoraAgendamento,
-        horario: currentAgendamento.horario,
-        fk_usuario_id: userIdNumber, // Aqui inserimos o userId recuperado
-        fk_servico_id: currentAgendamento.fk_servico_id,
-      };
-
-      try {
-        // Envia a requisição de atualização para o backend
-        const response = await axios.put(`${API_URL}/agendamento/atualizar/${currentAgendamento.id}`, agendamentoAtualizado);
-        console.log('Resposta do servidor:', response.data); // Verifica a resposta do servidor
-
-        // Limpa o estado e fecha o modal após a atualização
-        setCurrentAgendamento(null);
-        hideModal('editAgendamento');
-        fetchAgendamentos(); // Atualiza a lista de agendamentos
-
-        // Exibe um alerta de sucesso
-        Alert.alert(
-          "Agendamento Atualizado",
-          "O agendamento foi atualizado com sucesso!",
-          [{ text: "OK" }]
-        );
-      } catch (error) {
-        // Trata o erro
-        if (error instanceof Error) {
-          console.error('Erro ao atualizar agendamento:', error.message);
-          Alert.alert("Erro", "Não foi possível atualizar o agendamento. Tente novamente.");
-        } else {
-          console.error('Erro desconhecido ao atualizar agendamento:', error);
+      await axios.put(
+        `${API_URL}/agendamento/atualizar/${currentAgendamento.id}`,
+        {
+          dataatendimento: currentAgendamento.dataAtendimento,
+          dthoraAgendamento: currentAgendamento.dthoraAgendamento,
+          horario: currentAgendamento.horario,
+          fk_usuario_id: Number(userId),
+          fk_servico_id: currentAgendamento.fk_servico_id,
         }
-      }
-    } else {
-      Alert.alert("Erro", "Agendamento não encontrado.");
+      );
+
+      Alert.alert('Stark Design', 'Protocolo recalibrado com sucesso.');
+
+      hideModal('edit');
+
+      fetchAgendamentos();
+
+    } catch (error) {
+      console.log(error);
     }
   };
 
   const deleteAgendamento = async () => {
-    if (currentAgendamento?.id) {
-      try {
-        await axios.delete(`${API_URL}/agendamento/deletar/${currentAgendamento.id}`);
-        setCurrentAgendamento(null);
-        hideModal('deleteAgendamento');
-        fetchAgendamentos();
-        Alert.alert(
-          "Agendamento Excluido",
-          "O agendamento foi excluido com sucesso!",
-          [{ text: "OK" }]
-        );
-      } catch (error: unknown) {
-        if (error instanceof Error) {
-          console.error('Erro ao deletar agendamento:', error.message);
-        } else {
-          console.error('Erro desconhecido ao deletar agendamento:', error);
-        }
-      }
+
+    if (!currentAgendamento?.id) return;
+
+    try {
+
+      await axios.delete(
+        `${API_URL}/agendamento/deletar/${currentAgendamento.id}`
+      );
+
+      Alert.alert('JARVIS', 'Agendamento abortado e removido do painel.');
+
+      hideModal('delete');
+
+      fetchAgendamentos();
+
+    } catch (error) {
+      console.log(error);
     }
   };
 
-  const showModal = (type: 'addAgendamento' | 'editAgendamento' | 'deleteAgendamento') => {
-    if (type === 'editAgendamento' && currentAgendamento) {
-      const dateParts = currentAgendamento.dataAtendimento.split('/');
-      const formattedDate = new Date(`${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`);
-      // Limpar os valores de data e horário para garantir que o modal comece vazio
-      setSelectedDataAtendimento('');
-      setSelectedHorarioEditar('');
-      setSelectedUsuario('');
-      setSelectedServico('');
-    }
-    setVisible({ ...visible, [type]: true });
+  const showModal = (type: 'add' | 'edit' | 'delete') => {
+    setVisible((prev) => ({
+      ...prev,
+      [type]: true,
+    }));
   };
 
-  const hideModal = (type: 'addAgendamento' | 'editAgendamento' | 'deleteAgendamento') => {
-    setVisible({ ...visible, [type]: false });
+  const hideModal = (type: 'add' | 'edit' | 'delete') => {
+    setVisible((prev) => ({
+      ...prev,
+      [type]: false,
+    }));
   };
 
-  const onChangeDate = (event: any, date?: Date, isEditMode: boolean = false) => {
-    if (date) {
-      const formattedDate = date.toLocaleDateString('pt-BR'); // Formato DD/MM/YYYY
-      if (isEditMode) {
-        setSelectedDataAtendimento(formattedDate); // Atualiza o estado da data selecionada para o modal de edição
-        setCurrentAgendamento(prev => prev ? { ...prev, dataAtendimento: formattedDate } : null); // Atualiza o campo dataAtendimento no modo de edição
-      } else {
-        setNewAgendamento(prev => ({ ...prev, dataAtendimento: formattedDate })); // Atualiza o campo dataAtendimento no modo de inserção
-      }
+  const onChangeDate = (_: any, selectedDate?: Date) => {
+
+    if (selectedDate) {
+
+      const formatted = selectedDate.toLocaleDateString('pt-BR');
+
+      setNewAgendamento((prev) => ({
+        ...prev,
+        dataAtendimento: formatted,
+      }));
     }
-    setShowDatePicker(false); // Fecha o DateTimePicker
+
+    setShowDatePicker(false);
   };
+
+  const getStatusColor = () => '#C5A059'; // --stark-gold para status premium
+
+  const getServiceIcon = () => 'shield-check'; // Ícone mais integrado ao tema Stark
+
   useFocusEffect(
-  useCallback(() => {
-    fetchAgendamentos();
-  }, [])
-);
+    useCallback(() => {
+      fetchAgendamentos();
+    }, [])
+  );
+
   useEffect(() => {
-    const fetchData = async () => {    
-
-      fetchAgendamentos(); // Passa o userType como argumento
-      fetchServicos();
-      fetchUsuarios(); // Chama a função para buscar usuários
-    };
-
-    fetchData();
+    fetchAgendamentos();
+    fetchServicos();
   }, []);
 
   return (
+    <PaperProvider>
 
-    <LinearGradient colors={['#f7e7ce', '#D2B48C', '#A67B5B']} style={styles.gradientBackground}>
-      <PaperProvider>
+      <LinearGradient
+        colors={['#1A1A1A', '#161616', '#121212']} // Variâncias do --stark-bg
+        style={styles.gradient}
+      >
+
         <SafeAreaView style={styles.container}>
 
-          <Image source={require('../../../assets/images/Elysium.png')} style={styles.image} />
+          <Image
+            source={require('../../../assets/images/logo.png')}
+            style={styles.logo}
+          />
 
-          {/* Campo de pesquisa */}
           <Button
-            icon="plus"
             mode="contained"
-            onPress={() => showModal('addAgendamento')}
-            textColor="white"
-            buttonColor="#A67B5B"
-            contentStyle={{ flexDirection: 'row', alignItems: 'center' }}
-            labelStyle={{ marginLeft: 13 }}
+            icon="plus"
+            style={styles.addButton}
+            buttonColor="#007BFF" // --stark-accent-blue (Luz do Reator)
+            textColor="#FFFFFF"
+            onPress={() => showModal('add')}
           >
-            Adicionar Agendamento
+            Novo Agendamento
           </Button>
 
           <TextInput
-            label="Pesquisar"
+            label="Pesquisar no Painel"
             mode="outlined"
             value={searchQuery}
-            onChangeText={text => setSearchQuery(text)}
-            style={styles.searchInput}
+            onChangeText={setSearchQuery}
+            style={styles.search}
+            textColor="#E0E0E0" // --stark-text
+            outlineColor="#24272B" // --stark-panel
+            activeOutlineColor="#007BFF" // --stark-accent-blue
+            theme={{ colors: { background: '#24272B', placeholder: '#888' } }}
           />
 
-          {/* Título da Tabela com fundo e borda */}
-          <View style={styles.titleContainer}>
-            <Text style={styles.tableTitle}>Lista de Agendamentos</Text>
-          </View>
-
-          <ScrollView horizontal style={styles.scrollContainer}>
-            <ScrollView style={styles.verticalScroll}>
-              <DataTable style={styles.dataTable}>
-                {/* Cabeçalho */}
-                <DataTable.Header style={styles.tableHeader}>
-                  <DataTable.Title style={styles.columnHeader}><Text style={styles.columnHeaderText}>Data de Agendamento</Text></DataTable.Title>
-                  <DataTable.Title style={styles.columnHeader}><Text style={styles.columnHeaderText}>Data de Atendimento</Text></DataTable.Title>
-                  <DataTable.Title style={styles.columnHeader}><Text style={styles.columnHeaderText}>Horário</Text></DataTable.Title>
-                  <DataTable.Title style={styles.columnHeader}><Text style={styles.columnHeaderText}>Serviço</Text></DataTable.Title>
-                  <DataTable.Title style={styles.columnHeader}><Text style={styles.columnHeaderText}>Usuário</Text></DataTable.Title>
-                  <DataTable.Title style={styles.columnHeader}><Text style={styles.columnHeaderText}>ID do Usuário</Text></DataTable.Title>
-                  <DataTable.Title style={styles.columnHeader}><Text style={styles.columnHeaderText}>ID do Serviço</Text></DataTable.Title>
-                  <DataTable.Title style={styles.columnHeader}><Text style={styles.columnHeaderText}>Ações</Text></DataTable.Title>
-                </DataTable.Header>
-
-                {/* Linhas da Tabela */}
-                {filteredAgendamentos.length > 0 ? (
-                  filteredAgendamentos.map((agendamento, index) => (
-                    <DataTable.Row
-                      key={agendamento.id}
-                      style={[
-                        index % 2 === 0
-                          ? styles.zebraRowEven
-                          : styles.zebraRowOdd
-                      ]}
-                    >
-                      <DataTable.Cell style={styles.columnCell}><Text>{agendamento.dataAtendimento}</Text></DataTable.Cell>
-                      <DataTable.Cell style={styles.columnCell}><Text>{agendamento.dthoraAgendamento}</Text></DataTable.Cell>
-                      <DataTable.Cell style={styles.columnCell}><Text>{agendamento.horario}</Text></DataTable.Cell>
-                      <DataTable.Cell style={styles.columnCell}><Text>{agendamento.tipoServico}</Text></DataTable.Cell>
-                      <DataTable.Cell style={styles.columnCell}><Text>{agendamento.usuarioNome}</Text></DataTable.Cell>
-                      <DataTable.Cell style={styles.columnCell}><Text>{agendamento.usuario_id}</Text></DataTable.Cell>
-                      <DataTable.Cell style={styles.columnCell}><Text>{agendamento.servico_id}</Text></DataTable.Cell>
-                      <DataTable.Cell style={styles.columnCell}>
-                        <IconButton
-                          icon="pencil"
-                          size={20}
-                          onPress={() => {
-                            setCurrentAgendamento(agendamento);
-                            showModal('editAgendamento');
-                          }}
-                          iconColor="blue"
-                        />
-                        <IconButton
-                          icon="delete"
-                          size={20}
-                          onPress={() => {
-                            setCurrentAgendamento(agendamento);
-                            showModal('deleteAgendamento');
-                          }}
-                          iconColor="red"
-                        />
-                      </DataTable.Cell>
-                    </DataTable.Row>
-                  ))
-                ) : (
-                  <DataTable.Row>
-                    <DataTable.Cell><Text>Nenhum agendamento encontrado</Text></DataTable.Cell>
-                  </DataTable.Row>
-                )}
-              </DataTable>
-            </ScrollView>
-          </ScrollView>
-
-          {/* Contador abaixo da tabela */}
-          <Text style={styles.counterText}>
-            Total de Agendamentos: {Array.isArray(filteredAgendamentos) ? filteredAgendamentos.length : 0}
+          <Text style={styles.title}>
+            Meus Agendamentos
           </Text>
 
-          {/* Modal Adicionar */}
-          <Portal>
-            <Modal
-              visible={visible.addAgendamento}
-              onDismiss={() => hideModal('addAgendamento')}
-              contentContainerStyle={styles.modal}
-            >
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Adicionar Agendamento</Text>
-              </View>
+          <ScrollView showsVerticalScrollIndicator={false}>
 
-              <View style={styles.modalContent}>
-                {/* Campo de Data estilizado */}
-                <View style={styles.agendamentoDateButtonWrapper}>
-                  <Button
-                    mode="text"
-                    onPress={() => setShowDatePicker(true)}
-                    contentStyle={{ justifyContent: 'flex-start' }}
-                    labelStyle={{ color: 'black', fontSize: 16 }}
-                    style={{ paddingHorizontal: 10 }}
-                  >
-                    {newAgendamento.dataAtendimento || 'Selecionar Data de Atendimento'}
-                  </Button>
-                </View>
+            {filteredAgendamentos.map((item) => (
 
-                {/* Date Picker */}
-                {showDatePicker && (
-                  <DateTimePicker
-                    value={selectedDate}
-                    mode="date"
-                    display="default"
-                    onChange={(event, date) => onChangeDate(event, date, false)}
-                  />
-                )}
+              <Card key={item.id} style={styles.card}>
 
-                {/* Picker de Horário */}
-                <View style={styles.agendamentoPickerWrapper}>
-                  <Picker
-                    selectedValue={newAgendamento.horario}
-                    onValueChange={(itemValue) =>
-                      setNewAgendamento((prev) => ({ ...prev, horario: itemValue }))
-                    }
-                    style={styles.picker}
-                  >
-                    <Picker.Item label="Selecione um horário" value="" />
-                    {horarios.map((horario, index) => (
-                      <Picker.Item key={index} label={horario} value={horario} />
-                    ))}
-                  </Picker>
-                </View>
+                <Card.Content>
 
-                {/* Picker de Serviço */}
-                <View style={styles.agendamentoPickerWrapper}>
-                  <Picker
-                    selectedValue={selectedServico}
-                    onValueChange={(itemValue) => {
-                      setSelectedServico(itemValue);
-                      setNewAgendamento((prev) => ({
-                        ...prev,
-                        fk_servico_id: Number(itemValue),
-                      }));
-                    }}
-                    style={styles.picker}
-                  >
-                    <Picker.Item label="Selecione um Serviço" value="" />
-                    {servicos.map((servico) => (
-                      <Picker.Item
-                        key={servico.id}
-                        label={servico.tiposervico}
-                        value={servico.id}
-                      />
-                    ))}
-                  </Picker>
-                </View>
-              </View>
+                  <View style={styles.cardHeader}>
 
-              <View style={styles.modalFooter}>
-                <Button
-                  mode="contained"
-                  onPress={addAgendamento}
-                  textColor="white"
-                  buttonColor="#A67B5B"
-                  contentStyle={{ flexDirection: 'row', alignItems: 'center' }}
-                  labelStyle={{ marginLeft: 12 }}
-                >
-                  Adicionar Agendamento
-                </Button>
-              </View>
-            </Modal>
-          </Portal>
-          
-          {/* Modal Editar */}
-          <Portal>
-            <Modal
-              visible={visible.editAgendamento}
-              onDismiss={() => hideModal('editAgendamento')}
-              contentContainerStyle={styles.modal}
-            >
-              <View style={styles.modalHeader}>
-                <Text style={styles.modalTitle}>Editar Agendamento</Text>
-              </View>
+                    <Avatar.Icon
+                      size={55}
+                      icon={getServiceIcon()}
+                      style={{
+                        backgroundColor: 'rgba(0, 123, 255, 0.1)', // --stark-accent-blue translúcido
+                      }}
+                      color="#007BFF" // --stark-accent-blue
+                    />
 
-              <View style={styles.modalContent}>
-                {/* Exibir dados correntes do agendamento */}
-                {currentAgendamento && (
-                  <View style={styles.currentDataContainer}>
-                    <Text>Data de Atendimento: {currentAgendamento.dataAtendimento}</Text>
-                    <Text>Horário: {currentAgendamento.horario}</Text>
-                    <Text>Usuário: {currentAgendamento.usuarioNome}</Text>
-                    <Text>Serviço: {currentAgendamento.tipoServico}</Text>
+                    <View style={{ marginLeft: 15, flex: 1 }}>
+
+                      <Text style={styles.service}>
+                        {item.tipoServico}
+                      </Text>
+
+                      <Text style={styles.user}>
+                        {item.usuarioNome}
+                      </Text>
+
+                      <View
+                        style={[
+                          styles.badge,
+                          {
+                            backgroundColor: 'rgba(197, 160, 89, 0.1)', // --stark-gold translúcido
+                            borderColor: getStatusColor(),
+                            borderWidth: 1,
+                          },
+                        ]}
+                      >
+                        <Text style={styles.badgeText}>
+                          Ativo
+                        </Text>
+                      </View>
+
+                    </View>
+
                   </View>
-                )}
 
-                {/* Campo de Data estilizado */}
-                <View style={styles.agendamentoDateButtonWrapper}>
+                  <View style={styles.infoArea}>
+
+                    <Text style={styles.info}>
+                      📅 {item.dataAtendimento}
+                    </Text>
+
+                    <Text style={styles.info}>
+                      🕒 {item.horario}
+                    </Text>
+
+                    <Text style={styles.priceInfo}>
+                      💰 Custo: R$ {item.valor}
+                    </Text>
+
+                  </View>
+
+                </Card.Content>
+
+                <Card.Actions>
+
                   <Button
-                    mode="text"
-                    onPress={() => setShowDatePickerEditar(true)}
-                    contentStyle={{ justifyContent: 'flex-start' }}
-                    labelStyle={{ color: 'black', fontSize: 16 }}
-                    style={{ paddingHorizontal: 10 }}
+                    mode="contained"
+                    style={styles.editBtn}
+                    buttonColor="#24272B" // --stark-panel
+                    textColor="#C5A059" // --stark-gold
+                    onPress={() => {
+                      setCurrentAgendamento(item);
+                      showModal('edit');
+                    }}
                   >
-                    {selectedDataAtendimento || 'Selecionar Data de Atendimento'}
+                    Editar
                   </Button>
-                </View>
 
-                {showDatePickerEditar && (
-                  <DateTimePicker
-                    value={selectedDateEditar}
-                    mode="date"
-                    display="default"
-                    onChange={(event, date) => {
-                      console.log('Data selecionada:', date);
-                      if (date) {
-                        const formattedDate = date.toISOString().split('T')[0]; // Formato YYYY-MM-DD
-                        setSelectedDataAtendimento(formattedDate);
-                        setCurrentAgendamento(prev =>
-                          prev ? { ...prev, dataAtendimento: formattedDate } : prev
-                        );
-                        setSelectedDateEditar(date);
+                  <Button
+                    mode="contained"
+                    style={styles.deleteBtn}
+                    buttonColor="rgba(255, 255, 255, 0.05)" // --stark-glass
+                    textColor="#FF5252"
+                    onPress={() => {
+                      setCurrentAgendamento(item);
+                      showModal('delete');
+                    }}
+                  >
+                    Cancelar
+                  </Button>
+
+                </Card.Actions>
+
+              </Card>
+
+            ))}
+
+          </ScrollView>
+
+          {/* MODAL ADICIONAR */}
+
+          <Portal>
+
+            <Modal
+              visible={visible.add}
+              onDismiss={() => hideModal('add')}
+              contentContainerStyle={styles.modalOverlay}
+            >
+
+              <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              >
+
+                <View style={styles.modal}>
+
+                  <Text style={styles.modalTitle}>
+                    Novo Agendamento
+                  </Text>
+
+                  <TouchableOpacity
+                    style={styles.dateButton}
+                    onPress={() => setShowDatePicker(true)}
+                  >
+
+                    <Text style={{ color: '#E0E0E0' }}>
+                      {newAgendamento.dataAtendimento || 'Selecionar Data'}
+                    </Text>
+
+                  </TouchableOpacity>
+
+                  {showDatePicker && (
+                    <DateTimePicker
+                      value={new Date()}
+                      mode="date"
+                      display="default"
+                      onChange={onChangeDate}
+                    />
+                  )}
+
+                  <View style={styles.pickerContainer}>
+
+                    <Picker
+                      selectedValue={newAgendamento.horario}
+                      style={{ color: '#E0E0E0', backgroundColor: '#24272B' }}
+                      dropdownIconColor="#007BFF"
+                      onValueChange={(value) =>
+                        setNewAgendamento((prev) => ({
+                          ...prev,
+                          horario: value,
+                        }))
                       }
-                      setShowDatePickerEditar(false);
-                    }}
-                  />
-                )}
+                    >
 
-                {/* Picker de Horário */}
-                <View style={styles.agendamentoPickerWrapper}>
-                  <Picker
-                    selectedValue={selectedHorarioEditar}
-                    onValueChange={(itemValue) => {
-                      setSelectedHorarioEditar(itemValue);
-                      setCurrentAgendamento(prev =>
-                        prev ? { ...prev, horario: itemValue } : null
-                      );
-                    }}
-                    style={styles.picker}
-                  >
-                    <Picker.Item label="Selecione um horário" value="" />
-                    {horarios.map((horario, index) => (
-                      <Picker.Item key={index} label={horario} value={horario} />
-                    ))}
-                  </Picker>
-                </View>
-
-                {/* Picker de Serviço */}
-                <View style={styles.agendamentoPickerWrapper}>
-                  <Picker
-                    selectedValue={selectedServico}
-                    onValueChange={(itemValue) => {
-                      setSelectedServico(itemValue);
-                      setCurrentAgendamento(prev =>
-                        prev ? { ...prev, fk_servico_id: Number(itemValue) } : null
-                      );
-                    }}
-                    style={styles.picker}
-                  >
-                    <Picker.Item label="Selecione um Serviço" value="" />
-                    {servicos.map((servico) => (
                       <Picker.Item
-                        key={servico.id}
-                        label={servico.tiposervico}
-                        value={String(servico.id)}
+                        label="Selecione horário"
+                        value=""
+                        color="#888"
+                        style={{ backgroundColor: '#24272B' }}
                       />
-                    ))}
-                  </Picker>
-                </View>
-              </View>
 
-              <View style={styles.modalFooter}>
-                <Button
-                  mode="contained"
-                  onPress={validateAndUpdateAgendamento}
-                  style={styles.agendamentoButton}
-                  textColor="white"
-                  buttonColor="#A67B5B"
-                >
-                  Salvar
-                </Button>
-              </View>
+                      {horarios.map((hora) => (
+                        <Picker.Item
+                          key={hora}
+                          label={hora}
+                          value={hora}
+                          color="#E0E0E0"
+                          style={{ backgroundColor: '#24272B' }}
+                        />
+                      ))}
+
+                    </Picker>
+
+                  </View>
+
+                  <View style={styles.pickerContainer}>
+
+                    <Picker
+                      selectedValue={selectedServico}
+                      style={{ color: '#E0E0E0', backgroundColor: '#24272B' }}
+                      dropdownIconColor="#007BFF"
+                      onValueChange={(value) => {
+
+                        setSelectedServico(value);
+
+                        setNewAgendamento((prev) => ({
+                          ...prev,
+                          fk_servico_id: Number(value),
+                        }));
+                      }}
+                    >
+
+                      <Picker.Item
+                        label="Selecione serviço"
+                        value=""
+                        color="#888"
+                        style={{ backgroundColor: '#24272B' }}
+                      />
+
+                      {servicos.map((servico) => (
+                        <Picker.Item
+                          key={servico.id}
+                          label={`${servico.tiposervico} - R$ ${servico.valor}`}
+                          value={servico.id}
+                          color="#E0E0E0"
+                          style={{ backgroundColor: '#24272B' }}
+                        />
+                      ))}
+
+                    </Picker>
+
+                  </View>
+
+                  <Button
+                    mode="contained"
+                    buttonColor="#007BFF" // --stark-accent-blue
+                    textColor="#FFFFFF"
+                    onPress={addAgendamento}
+                  >
+                    Confirmar Protocolo
+                  </Button>
+
+                </View>
+
+              </KeyboardAvoidingView>
+
             </Modal>
+
           </Portal>
 
-          {/* Modal Deletar */}
+          {/* MODAL EDITAR */}
+
           <Portal>
-            <Modal visible={visible.deleteAgendamento} onDismiss={() => hideModal('deleteAgendamento')} contentContainerStyle={styles.modal}>
-              <View style={styles.modalHeader}><Text style={styles.modalTitle}>Deletar Agendamento</Text></View>
-              <View style={styles.modalContent}><Text>Deseja realmente excluir este agendamento?</Text></View>
-              <View style={styles.modalFooter}>
-                <Button mode="contained" onPress={deleteAgendamento} style={styles.deleteButton}>Deletar</Button>
+
+            <Modal
+              visible={visible.edit}
+              onDismiss={() => hideModal('edit')}
+              contentContainerStyle={styles.modalOverlay}
+            >
+
+              <View style={styles.modal}>
+
+                <Text style={styles.modalTitle}>
+                  Editar Horário
+                </Text>
+
+                <View style={styles.pickerContainer}>
+
+                  <Picker
+                    selectedValue={currentAgendamento?.horario}
+                    style={{ color: '#E0E0E0', backgroundColor: '#24272B' }}
+                    dropdownIconColor="#007BFF"
+                    onValueChange={(value) =>
+                      setCurrentAgendamento((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              horario: value,
+                            }
+                          : null
+                      )
+                    }
+                  >
+
+                    {horarios.map((hora) => (
+                      <Picker.Item
+                        key={hora}
+                        label={hora}
+                        value={hora}
+                        color="#E0E0E0"
+                        style={{ backgroundColor: '#24272B' }}
+                      />
+                    ))}
+
+                  </Picker>
+
+                </View>
+
+                <Button
+                  mode="contained"
+                  buttonColor="#007BFF" // --stark-accent-blue
+                  textColor="#FFFFFF"
+                  onPress={updateAgendamento}
+                >
+                  Atualizar
+                </Button>
+
               </View>
+
             </Modal>
+
+          </Portal>
+
+          {/* MODAL DELETE */}
+
+          <Portal>
+
+            <Modal
+              visible={visible.delete}
+              onDismiss={() => hideModal('delete')}
+              contentContainerStyle={styles.modalOverlay}
+            >
+
+              <View style={styles.modal}>
+
+                <Text style={[styles.modalTitle, { color: '#FF5252' }]}>
+                  Deseja abortar o agendamento?
+                </Text>
+
+                <Button
+                  mode="contained"
+                  buttonColor="#FF5252"
+                  textColor="#FFF"
+                  onPress={deleteAgendamento}
+                >
+                  Confirmar Cancelamento
+                </Button>
+
+              </View>
+
+            </Modal>
+
           </Portal>
 
         </SafeAreaView>
-      </PaperProvider>
-    </LinearGradient>
 
+      </LinearGradient>
+
+    </PaperProvider>
   );
 };
 
+export default GerenciamentoAgendamentoUser;
+
 const styles = StyleSheet.create({
-  gradientContainer: {
-    flex: 1,  // O gradiente ocupará toda a tela
-  },
-  gradientBackground: {
+
+  gradient: {
     flex: 1,
   },
+
   container: {
     flex: 1,
-    padding: 16,
-  },
-  tableHeader: {
-    backgroundColor: '#A67B5B', // Marrom mais escuro para o cabeçalho
-    borderTopLeftRadius: 5,
-    borderTopRightRadius: 5,
-  },
-  zebraRowEven: {
-    backgroundColor: '#f9f1e7', // Marrom bem clarinho
-  },
-  zebraRowOdd: {
-    backgroundColor: '#fffaf3', // Outra variação de tom claro
-  },
-  dataTable: {
-    minWidth: 600,
-    borderRadius: 5,
-    overflow: 'hidden',
-    elevation: 2, // Sombra leve
-  },
-  columnHeader: {
-    width: 200,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  columnCell: {
-    width: 200,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 10,
-  },
-  columnHeaderText: {
-    color: 'white',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-
-  agendamentoDateButtonWrapper: {
-    height: 53,
-    borderWidth: 1,
-    borderColor: '#dc8051',
-    borderRadius: 5,
-    overflow: 'hidden',
-    marginBottom: 16,
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-  },
-  agendamentoPickerWrapper: {
-    height: 53,
-    borderWidth: 1,
-    borderColor: '#dc8051',
-    borderRadius: 5,
-    overflow: 'hidden',
-    marginBottom: 16,
-    backgroundColor: '#fff',
-  },
-  currentDataContainer: {
-    marginBottom: 15,
-    padding: 10,
-    backgroundColor: '#f2f2f2', // Cor de fundo leve
-    borderRadius: 5,
-  },
-
-  image: {
-    width: 100,
-    height: 100,
-    resizeMode: 'cover',
-    marginBottom: 20,
-    borderRadius: 50,
-    alignSelf: 'center',
-  },
-
-  scrollContainer: {
-    flexDirection: 'row',
-    maxWidth: '100%',
-  },
-  verticalScroll: {
-    maxHeight: 400,
-  },
-  modal: {
-    backgroundColor: 'white',
     padding: 20,
-    borderRadius: 10,
-    width: '80%',
-    maxHeight: '70%',
+  },
+
+  logo: {
+    width: 120,
+    height: 120,
+    resizeMode: 'contain',
     alignSelf: 'center',
+    marginBottom: 20,
   },
-  modalHeader: {
-    backgroundColor: '#D2B48C',
-    alignItems: 'center',
+
+  addButton: {
+    marginBottom: 20,
+    borderRadius: 8,
+    elevation: 4,
+    shadowColor: '#007BFF',
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+  },
+
+  search: {
+    marginBottom: 20,
+    backgroundColor: '#24272B', // --stark-panel
+  },
+
+  title: {
+    fontSize: 22,
+    fontWeight: 'bold',
+    color: '#C5A059', // --stark-gold
+    marginBottom: 20,
+    textAlign: 'center',
+    letterSpacing: 1.5,
+  },
+
+  card: {
+    marginBottom: 15,
+    borderRadius: 12,
+    backgroundColor: '#24272B', // --stark-panel
     paddingVertical: 10,
-    borderTopLeftRadius: 10,
-    borderTopRightRadius: 10,
-    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.05)', // --stark-glass
+    borderLeftWidth: 4,
+    borderLeftColor: '#007BFF', // --stark-accent-blue
+    elevation: 3,
   },
-  modalTitle: {
+
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+
+  service: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: 'white',
+    color: '#E0E0E0', // --stark-text
   },
-  modalContent: {
-    marginBottom: 20,
+
+  user: {
+    color: '#888888',
+    marginTop: 3,
   },
-  modalFooter: {
-    backgroundColor: '#D2B48C',
-    flexDirection: 'row',
+
+  badge: {
+    alignSelf: 'flex-start',
+    marginTop: 8,
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+
+  badgeText: {
+    color: '#C5A059', // --stark-gold
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+
+  infoArea: {
+    marginTop: 15,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255, 255, 255, 0.05)', // --stark-glass
+    paddingTop: 10,
+  },
+
+  info: {
+    fontSize: 14,
+    marginBottom: 6,
+    color: '#E0E0E0', // --stark-text
+  },
+
+  priceInfo: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    marginBottom: 6,
+    color: '#007BFF', // --stark-accent-blue para destacar valores monetários
+  },
+
+  editBtn: {
+    flex: 1,
+    marginRight: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(197, 160, 89, 0.3)', // Borda sutil dourada
+  },
+
+  deleteBtn: {
+    flex: 1,
+    borderRadius: 8,
+  },
+
+  modalOverlay: {
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomLeftRadius: 10,
-    borderBottomRightRadius: 10,
-    marginTop: 10,
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.8)',
   },
 
-  input: {
-    marginBottom: 10,
+  modal: {
+    width: width * 0.9,
+    backgroundColor: '#1A1A1A', // --stark-bg
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#C5A059', // --stark-gold em destaque nas modais
   },
-  addTitle: {
+
+  modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    marginBottom: 10,
+    marginBottom: 20,
     textAlign: 'center',
-    color: 'white'
+    color: '#C5A059', // --stark-gold
+    letterSpacing: 1,
   },
-  addButton: {
-    marginTop: 20,
-  },
-  containerpicker: {
-    flex: 1,
-    justifyContent: 'center',
-    padding: 15,
-    backgroundColor: '#f5f5f5',
-  },
-  picker: {
-    height: 50,
-    width: '100%',
-    borderColor: '#ccc', // Cor da borda
-    borderWidth: 1,
-    borderRadius: 5,
-    backgroundColor: '#fff', // Cor de fundo do Picker
-    paddingHorizontal: 10, // Espaçamento interno
-  },
-  inputpicker: {
-    marginBottom: 15, // Adiciona espaço abaixo de cada campo
-  },
-  agendamentoContainer: {
-    padding: 8, // Diminui o padding do contêiner principal
-  },
-  agendamentoTitle: {
-    fontSize: 14,
-    fontWeight: 'bold',
-    marginBottom: 10,
-    textAlign: 'center',
-    color: '#A67B5B'
-  },
-  agendamentoFormContainer: {
-    borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 10, // Diminui o padding do quadro
-    backgroundColor: '#f2dfb1', // Cor de fundo marrom claro
-  },
-  agendamentoInput: {
-    marginBottom: 10, // Diminui o espaço entre os campos
-  },
-  agendamentoPicker: {
-    marginBottom: 10, // Diminui o espaço entre os campos
-  },
-  agendamentoButton: {
-    backgroundColor: '#A67B5B', // Cor marrom (ou o tom que preferir)
-  },
-  deleteButton: {
-    backgroundColor: '#e74c3c',  // Cor vermelha para o botão de deletar
-    width: '100%',
-  },
-  titleContainer: {
-    backgroundColor: '#C19A6B', // Cor de fundo do título
-    borderWidth: 1, // Largura da borda
-    borderColor: '#A67B5B', // Cor da borda
-    borderRadius: 5, // Bordas arredondadas
-    padding: 8, // Espaçamento interno
-    marginBottom: 10, // Espaçamento abaixo do título
-  },
-  tableTitle: {
-    fontSize: 15, // Tamanho da fonte
-    fontWeight: 'bold', // Negrito
-    color: 'white', // Cor do texto
-    textAlign: 'center', // Centraliza o texto
-  },
-  searchInput: {
-    marginVertical: 10, // Espaçamento vertical para o campo de pesquisa
-    borderWidth: 1, // Largura da borda
-    borderColor: '#ccc', // Cor da borda padrão
-    borderRadius: 50, // Bordas arredondadas
-    padding: 10, // Espaçamento interno
-    backgroundColor: '#fff', // Cor de fundo
-    elevation: 2, // Sombra para dar um efeito de elevação
-    height: 20, // Defina a altura desejada
-  },
-  counterText: {
-    marginTop: 10, // Espaçamento acima do contador
-    fontSize: 16, // Tamanho da fonte
-    fontWeight: 'bold', // Negrito
-    textAlign: 'left', // Centraliza o texto
-    color: 'white',
-  },
-});
 
-export default GerenciamentoAgendamentoUser;
+  dateButton: {
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    backgroundColor: '#24272B', // --stark-panel
+    borderRadius: 8,
+    padding: 16,
+    marginBottom: 20,
+  },
+
+  pickerContainer: {
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 8,
+    overflow: 'hidden',
+    marginBottom: 20,
+    backgroundColor: '#24272B', // --stark-panel
+  },
+
+});

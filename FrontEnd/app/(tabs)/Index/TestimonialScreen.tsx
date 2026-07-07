@@ -14,34 +14,34 @@ interface Testimonial {
 
 const testimonials: Testimonial[] = [
   {
-    image: require('../../../assets/images/Perfil1.png'),
-    comment: 'Estou muito feliz com os resultados do tratamento de rejuvenescimento facial na Elysium Beauty. A equipe é extremamente profissional e atenciosa. Recomendo!',
-    name: 'Carla Silva',
-    role: 'Cliente Satisfeita',
+    image: require('../../../assets/images/perfilm1.png'),
+    comment: 'O Protocolo Vingador é outro nível. Saí da cadeira me sentindo pronto para assumir qualquer diretoria.',
+    name: 'Ricardo Almeida',
+    role: 'Cliente Impecável',
   },
   {
-    image: require('../../../assets/images/Perfil2.png'),
-    comment: 'Os tratamentos na Elysium Beauty realmente fazem a diferença. Estou muito feliz com os resultados!',
+    image: require('../../../assets/images/perfilm2.png'),
+    comment: 'A precisão do Ajuste de Chassis é surreal. Minha barba nunca esteve tão alinhada e confortável.',
     name: 'Marcos Oliveira',
-    role: 'Cliente Fiel',
+    role: 'Cliente Esteta',
   },
   {
-    image: require('../../../assets/images/Perfil3.png'),
-    comment: 'Excelente atendimento e resultados incríveis nos tratamentos estéticos. Recomendo a Elysium Beauty para todos!',
-    name: 'Patrícia Santos',
-    role: 'Cliente Satisfeita',
+    image: require('../../../assets/images/perfilm3.png'),
+    comment: 'Fiz a Descontaminação Nano e minha pele nunca pareceu tão limpa. Sinto como se tivesse tirado dez anos de cansaço do rosto.',
+    name: 'Felipe Oliveira',
+    role: 'Cliente Renovado',
   },
   {
-    image: require('../../../assets/images/Perfil4.png'),
-    comment: 'Profissionais competentes e ambiente acolhedor. Sempre saio da clínica renovado!',
-    name: 'Lucas Mendes',
-    role: 'Cliente Satisfeito',
+    image: require('../../../assets/images/perfilm4.png'),
+    comment: 'Com o Revestimento de Titânio, aquele início de fios brancos sumiu completamente. Visual nota 10 para o evento de hoje!',
+    name: 'Samuel Barbosa',
+    role: 'Cliente Confiante',
   },
   {
-    image: require('../../../assets/images/Perfil5.png'),
-    comment: 'Eu amo os tratamentos de skincare na Elysium Beauty. Minha pele nunca esteve tão radiante!',
-    name: 'Ana Clara',
-    role: 'Cliente Satisfeita',
+    image: require('../../../assets/images/perfilm5.png'),
+    comment: 'A Iniciativa Iron Man é uma experiência completa. Entrei estressado e saí como um homem novo, pronto para a semana.',
+    name: 'Gabriel Mendes',
+    role: 'Cliente Relaxado',
   },
 ];
 
@@ -54,7 +54,7 @@ const TestimonialScreen = () => {
   const addTestimonial = () => {
     if (newName && newComment) {
       const newTestimonial: Testimonial = {
-        image: require('../../../assets/images/Perfil1.png'),
+        image: require('../../../assets/images/perfilm1.png'),
         comment: newComment,
         name: newName,
         role: 'Novo Cliente',

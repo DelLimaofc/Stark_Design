@@ -3,26 +3,38 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#0D0D0D', // Fundo principal escuro absoluto Stark Tech
   },
   content: {
     flex: 1,
     justifyContent: 'center',
     padding: 25,
   },
+  scrollContent: {
+    paddingBottom: 40,
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 30,
+    marginBottom: 35,
     alignSelf: 'center',
   },
   imageWrapper: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
+    width: 65,
+    height: 65,
+    borderRadius: 32.5,
     overflow: 'hidden',
     marginRight: 12,
-    backgroundColor: '#fff',
-    elevation: 3,
+    backgroundColor: '#121212',
+    borderWidth: 1.5,
+    borderColor: '#C5A059', // Acabamento circular em Dourado Stark Luxo
+    elevation: 8,
+    shadowColor: '#007BFF', // Brilho projetado em Azul Reator Arc
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
   },
   image: {
     width: '100%',
@@ -30,80 +42,89 @@ export const styles = StyleSheet.create({
     resizeMode: 'cover',
   },
   brand: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: 'bold',
-    color: '#5D4037',
-    fontFamily: 'serif',
+    color: '#FFFFFF', // Branco Puro para contraste limpo
+    letterSpacing: 2,
   },
   title: {
-    fontSize: 26,
+    fontSize: 22,
     fontWeight: 'bold',
-    marginBottom: 20,
+    marginBottom: 25,
     textAlign: 'center',
-    color: '#fff',
-    textShadowColor: 'rgba(0,0,0,0.3)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 3,
+    color: '#007BFF', // Título em destaque com a cor do reator
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
   input: {
     width: '100%',
-    marginBottom: 15,
-    backgroundColor: '#fff',
+    marginBottom: 16,
+    backgroundColor: '#121212', // Entrada de dados integrada ao painel escuro
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: '#24272B', // Borda discreta metálica
+    padding: 14,
+    color: '#E0E0E0',
   },
   button: {
-    backgroundColor: '#8B4513',
-    borderRadius: 8,
+    backgroundColor: '#007BFF', // Botão energizado com Azul Reator Arc
+    borderRadius: 6,
+    padding: 14,
     marginTop: 10,
-    elevation: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 4,
+    shadowColor: '#007BFF',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
   },
   link: {
     marginTop: 25,
     textAlign: 'center',
-    color: '#8B4513',
+    color: '#8E8E93', // Prata Metálico / Cinza Espacial
     fontWeight: '600',
-    fontSize: 16,
-    textDecorationLine: 'underline',
-    textShadowColor: 'rgba(0, 0, 0, 0.25)',
-    textShadowOffset: { width: 1, height: 1 },
-    textShadowRadius: 1,
-    letterSpacing: 0.5,
+    fontSize: 14,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase', // Estilo console HUD
+    textDecorationLine: 'none',
   },
-   // Adicionando os estilos
   uploadButton: {
     marginTop: 20,
-    padding: 10,
-    backgroundColor: '#8B4513',
-    borderRadius: 5,
+    padding: 12,
+    backgroundColor: 'transparent',
+    borderRadius: 6,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#007BFF', // Borda estilizada em Azul Arc
   },
   uploadButtonText: {
-    color: '#fff',
-    fontSize: 16,
+    color: '#007BFF',
+    fontSize: 14,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
   imagePreview: {
     width: 100,
     height: 100,
-    borderRadius: 10,
-    marginTop: 10,
+    borderRadius: 8,
+    marginTop: 12,
     alignSelf: 'center',
+    borderWidth: 1.5,
+    borderColor: '#C5A059', // Preview contornado em Ouro Stark
   },  
   photoContainer: {
-  alignItems: 'center',
-  marginVertical: 16,
-},
-
-photo: {
-  width: 120,
-  height: 120,
-  borderRadius: 60, // Deixe 0 para quadrado ou 60 para redondo
-  borderWidth: 2,
-  borderColor: '#A67B5B',
-  backgroundColor: '#eee',
-  resizeMode: 'cover',
-},
-scrollContent: {
-  paddingBottom: 40,
-  flexGrow: 1,
-  justifyContent: 'center',
-},
+    alignItems: 'center',
+    marginVertical: 16,
+  },
+  photo: {
+    width: 120,
+    height: 120,
+    borderRadius: 60, // Formato arredondado premium para avatar de perfil
+    borderWidth: 2,
+    borderColor: '#C5A059', // Dourado de Luxo Stark substituindo o antigo marrom
+    backgroundColor: '#121212',
+    resizeMode: 'cover',
+  },
 });

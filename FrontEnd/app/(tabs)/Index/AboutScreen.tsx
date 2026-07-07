@@ -21,7 +21,7 @@ const AboutScreen = () => {
         </View>
 
         <View style={styles.content}>
-          <Text style={styles.title}>ELYSIUM BEAUTY</Text>
+          <Text style={styles.title}>Stark Design</Text>
 
           <View style={styles.infoContainer}>
             <Text style={styles.info}>ESTABLISHED: <Text style={styles.highlight}>2010</Text></Text>
@@ -66,7 +66,7 @@ const AboutScreen = () => {
             <View style={styles.modalContent}>
               <Text style={styles.modalTitle}>STARK LEGACY & ELYSIUM</Text>
               <Text style={styles.modalDescription}>
-                Na Elysium, aplicamos a precisão da engenharia ao cuidado pessoal. 
+                Na StarkDesign, aplicamos a precisão da engenharia ao cuidado pessoal. 
                 Nossa missão é fornecer tratamentos estéticos de elite, utilizando 
                 tecnologia de ponta para otimizar o bem-estar e a performance visual de nossos clientes.
               </Text>
